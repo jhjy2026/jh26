@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>摄影采风笔记</title>
+  <!-- SECTION: styles -->
+  <style>
+    /* ============================
+       全局基础样式
+       ============================ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      /* 主题色变量 —— 修改这里可全局调整配色 */
+      --orange-primary: #E8720C;    /* 主橙色 */
+      --orange-light: #F5A623;      /* 浅橙/金色 */
+      --orange-dark: #C45A00;       /* 深橙 */
+      --red-accent: #D4443B;        /* 红色点缀 */
+      --white: #FFFFFF;             /* 白色 */
+      --white-soft: rgba(255,255,255,0.92); /* 柔白 */
+      --text-dark: #2D1B00;         /* 深棕文字 */
+      --text-light: #FFF8F0;        /* 浅色文字 */
+      --shadow: rgba(0,0,0,0.15);   /* 通用阴影 */
+    }
+
+    html {
+      scroll-snap-type: y mandatory;  /* 整屏滚动吸附 */
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                   "Noto Sans SC", sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+      background: #1a0a00;
+      color: var(--text-dark);
+    }
+
+    /* ============================
+       每个"页面"（全屏 section）
+       ============================ */
+    .page {
+      min-height: 100vh;
+      min-height: 100dvh;       /* 移动端动态视口高度 */
+      scroll-snap-align: start;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 2rem 1.2rem;
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    }
+
+    /* ============================
+       背景图层（伪元素，避免干扰内容层级）
+       ============================ */
+    .page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+    }
+
+    /* 半透明叠加层，增强文字可读性 */
+    .page::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .page > * { position: relative; z-index: 2; }
+
+    /* ============================
+       封面页背景
+       ============================ */
+    #cover::before {
+      background-image: url('');
+      /* 图片通过 JS 注入 */
+    }
+    #cover::after {
+      background: linear-gradient(
+        160deg,
+        rgba(232, 114, 12, 0.55) 0%,
+        rgba(212, 68, 59, 0.35) 50%,
+        rgba(0, 0, 0, 0.45) 100%
+      );
+    }
+
+    /* ============================
+       目录页背景
+       ============================ */
+    #toc::before {
+      background: linear-gradient(135deg, #F5A623 0%, #E8720C 60%, #C45A00 100%);
+    }
+    #toc::after {
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: 60px 60px;
+    }
+
+    /* ============================
+       作品页背景（6页共用 + 各页渐变叠加）
+       ============================ */
+    .work-page::before {
+      background: linear-gradient(170deg, #1a0a00 0%, #2D1B00 40%, #4a2800 100%);
+    }
+    .work-page::after {
+      background: radial-gradient(
+        ellipse at 30% 20%,
+        rgba(232, 114, 12, 0.18) 0%,
+        transparent 70%
+      );
+    }
+
+    /* ============================
+       视频播放器样式
+       ============================ */
+    .work-video-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      background: #000;
+    }
+
+    .work-video-wrap video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+
+    /* 视频上的标题条（复用图片样式） */
+    .work-video-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 2rem 1.2rem 0.8rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.75));
+      pointer-events: none;
+    }
+
+    .work-video-bar .work-image-title {
+      font-size: 1.2rem;
+      color: var(--white);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* ============================
+       结束页背景
+       ============================ */
+    #ending::before {
+      background-image: url('');
+      /* 图片通过 JS 注入 */
+    }
+    #ending::after {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.5) 0%,
+        rgba(232, 114, 12, 0.45) 50%,
+        rgba(212, 68, 59, 0.35) 100%
+      );
+    }
+
+    /* ============================
+       封面页样式
+       ============================ */
+    .cover-content {
+      text-align: center;
+      max-width: 600px;
+      animation: fadeInUp 1.2s ease-out;
+    }
+
+    /* 顶部装饰线 */
+    .cover-deco {
+      width: 60px;
+      height: 3px;
+      background: var(--white);
+      margin: 0 auto 1.5rem;
+      border-radius: 2px;
+      opacity: 0.8;
+    }
+
+    .cover-subtitle-top {
+      font-size: 0.85rem;
+      letter-spacing: 6px;
+      color: var(--white-soft);
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+      font-weight: 300;
+    }
+
+    .cover-title {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 4px;
+      line-height: 1.4;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+      margin-bottom: 1.5rem;
+    }
+
+    /* 封面信息卡片 */
+    .cover-info-cards {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.2rem;
+    }
+
+    .cover-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      min-width: 130px;
+      text-align: center;
+    }
+
+    .cover-card-label {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 2px;
+      margin-bottom: 0.3rem;
+    }
+
+    .cover-card-value {
+      font-size: 0.95rem;
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    /* 底部下滑提示 */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      animation: bounce 2s infinite;
+    }
+
+    .scroll-hint span {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 2px;
+    }
+
+    .scroll-arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 2px solid rgba(255,255,255,0.5);
+      border-bottom: 2px solid rgba(255,255,255,0.5);
+      transform: rotate(45deg);
+    }
+
+    /* ============================
+       目录页样式
+       ============================ */
+    .toc-container {
+      max-width: 680px;
+      width: 100%;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .toc-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .toc-tag {
+      display: inline-block;
+      background: var(--red-accent);
+      color: var(--white);
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+      margin-bottom: 0.8rem;
+    }
+
+    .toc-title {
+      font-size: 1.8rem;
+      color: var(--white);
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .toc-desc {
+      background: var(--white-soft);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.8rem;
+      box-shadow: 0 8px 32px var(--shadow);
+    }
+
+    .toc-desc h3 {
+      font-size: 1rem;
+      color: var(--orange-primary);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toc-desc h3::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: var(--red-accent);
+      border-radius: 2px;
+    }
+
+    .toc-desc p {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: #5a4030;
+    }
+
+    /* 缩略图网格 */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+    }
+
+    .thumb-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 16px var(--shadow);
+    }
+
+    .thumb-item:active {
+      transform: scale(0.96);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .thumb-item:hover img {
+      transform: scale(1.08);
+    }
+
+    /* 缩略图上的标签 */
+    .thumb-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1.6rem 0.5rem 0.4rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.7));
+      color: var(--white);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    /* 视频缩略图标识 */
+    .thumb-video-badge {
+      position: absolute;
+      top: 0.4rem;
+      right: 0.4rem;
+      background: var(--red-accent);
+      color: var(--white);
+      font-size: 0.6rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .thumb-play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb-play-icon::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-left: 12px solid var(--orange-primary);
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      margin-left: 3px;
+    }
+
+    /* ============================
+       作品页样式
+       ============================ */
+    .work-container {
+      max-width: 600px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    /* 作品页码 */
+    .work-number {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .work-num-line {
+      width: 30px;
+      height: 2px;
+      background: var(--orange-light);
+    }
+
+    .work-num-text {
+      font-size: 0.72rem;
+      color: var(--orange-light);
+      letter-spacing: 3px;
+      font-weight: 300;
+    }
+
+    /* 作品图片区 */
+    .work-image-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+
+    .work-image-wrap img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 3/2;
+      object-fit: cover;
+    }
+
+    /* 图片上的作品标题条 */
+    .work-image-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 2rem 1.2rem 0.8rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.75));
+    }
+
+    .work-image-title {
+      font-size: 1.2rem;
+      color: var(--white);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* 作品说明卡 */
+    .work-info-card {
+      background: var(--white-soft);
+      border-radius: 14px;
+      padding: 1.2rem;
+      box-shadow: 0 4px 20px var(--shadow);
+    }
+
+    .work-desc {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: #4a3520;
+      margin-bottom: 0.8rem;
+    }
+
+    /* 拍摄参数 */
+    .work-params {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .param-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: linear-gradient(135deg, var(--orange-primary), var(--orange-light));
+      color: var(--white);
+      font-size: 0.72rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .param-tag .param-icon {
+      font-size: 0.8rem;
+    }
+
+    /* ============================
+       结束页样式
+       ============================ */
+    .ending-content {
+      text-align: center;
+      max-width: 500px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    .ending-icon {
+      width: 50px;
+      height: 50px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    .ending-icon-inner {
+      width: 20px;
+      height: 20px;
+      border-top: 2px solid var(--white);
+      border-right: 2px solid var(--white);
+      transform: rotate(-45deg);
+      opacity: 0.7;
+    }
+
+    .ending-title {
+      font-size: 1.6rem;
+      color: var(--white);
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
+    }
+
+    .ending-subtitle {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+    }
+
+    .ending-divider {
+      width: 40px;
+      height: 2px;
+      background: rgba(255,255,255,0.3);
+      margin: 0 auto 2rem;
+    }
+
+    .ending-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .ending-info-item {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+    }
+
+    .ending-info-label {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 2px;
+      margin-bottom: 0.2rem;
+    }
+
+    .ending-info-value {
+      font-size: 0.9rem;
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .ending-footer {
+      margin-top: 2.5rem;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 1px;
+    }
+
+    /* ============================
+       音乐按钮（固定右下角）
+       ============================ */
+    .music-btn {
+      position: fixed;
+      bottom: calc(1.2rem + env(safe-area-inset-bottom));
+      right: 1.2rem;
+      z-index: 100;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange-primary), var(--red-accent));
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(232,114,12,0.4);
+      transition: transform 0.2s;
+    }
+
+    .music-btn:active { transform: scale(0.9); }
+
+    /* 音乐播放时旋转动画 */
+    .music-btn.playing {
+      animation: spin 3s linear infinite;
+    }
+
+    /* 音符图标用 CSS 绘制 */
+    .music-note {
+      position: relative;
+      width: 14px;
+      height: 18px;
+    }
+
+    .music-note::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      background: var(--white);
+      border-radius: 50%;
+    }
+
+    .music-note::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      left: 6px;
+      width: 2px;
+      height: 14px;
+      background: var(--white);
+      border-radius: 1px;
+    }
+
+    /* 播放时外圈扩散波纹 */
+    .music-btn.playing::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      animation: pulse-ring 1.5s ease-out infinite;
+    }
+
+    /* ============================
+       页面导航指示器（右侧）
+       ============================ */
+    .nav-dots {
+      position: fixed;
+      right: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .nav-dot.active {
+      background: var(--orange-light);
+      border-color: var(--white);
+      transform: scale(1.3);
+      box-shadow: 0 0 8px rgba(245,166,35,0.5);
+    }
+
+    /* ============================
+       动画关键帧
+       ============================ */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(8px); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse-ring {
+      0%   { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* ============================
+       滚动触发的入场动画
+       ============================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================
+       响应式适配
+       ============================ */
+
+    /* 桌面端（≥768px） */
+    @media (min-width: 768px) {
+      .cover-title { font-size: 3.2rem; letter-spacing: 6px; }
+      .cover-subtitle-top { font-size: 0.95rem; letter-spacing: 8px; }
+      .cover-info-cards { gap: 1.2rem; }
+      .cover-card { padding: 1rem 1.6rem; min-width: 160px; }
+      .cover-card-value { font-size: 1.1rem; }
+
+      .toc-title { font-size: 2.2rem; }
+      .toc-desc { padding: 2rem; }
+      .thumb-grid { grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+
+      .work-container { max-width: 700px; }
+      .work-image-title { font-size: 1.5rem; }
+      .work-desc { font-size: 0.95rem; }
+
+      .ending-title { font-size: 2rem; }
+
+      .nav-dot { width: 10px; height: 10px; }
+    }
+
+    /* 窄屏手机（≤420px） */
+    @media (max-width: 420px) {
+      .page { padding: 1.5rem 1rem; }
+      .cover-title { font-size: 1.8rem; letter-spacing: 2px; }
+      .cover-info-cards { flex-direction: column; align-items: center; }
+      .cover-card { width: 80%; }
+
+      .thumb-grid { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+
+      .toc-title { font-size: 1.4rem; }
+      .work-image-title { font-size: 1rem; }
+      .param-tag { font-size: 0.65rem; }
+    }
+
+    /* 减弱动效偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .music-btn.playing { animation: none; }
+      .music-btn.playing::before { animation: none; }
+      .scroll-hint { animation: none; }
+      .reveal { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================
+       SECTION: 导航圆点指示器
+       ============================ -->
+  <nav class="nav-dots" id="navDots" aria-label="页面导航">
+    <!-- JS 动态生成 -->
+  </nav>
+
+  <!-- ============================
+       SECTION: 背景音乐按钮
+       ============================ -->
+  <button class="music-btn" id="musicBtn" aria-label="背景音乐开关" title="背景音乐">
+    <div class="music-note"></div>
+  </button>
+  <!--
+    背景音乐设置说明：
+    将下方 src 的值替换为你的音频文件地址即可。
+    支持：
+    - 绝对地址：src="https://example.com/music.mp3"
+    - 相对地址：src="../m/0315.MP3"（需确保音频文件与 HTML 的相对路径正确）
+    当前已配置：../m/0315.MP3
+  -->
+  <audio id="bgMusic" src="../m/0315.MP3" loop preload="none"></audio>
+
+  <!-- ============================
+       SECTION: 封面页 (Page 1)
+       ============================ -->
+  <section class="page" id="cover">
+    <div class="cover-content">
+      <div class="cover-deco"></div>
+      <p class="cover-subtitle-top">PHOTOGRAPHY NOTES</p>
+      <!-- ★ 标题：可修改下方文字 ★ -->
+      <h1 class="cover-title">摄影采风笔记</h1>
+      <div class="cover-info-cards">
+        <!-- ★ 拍摄地点：可修改下方文字 ★ -->
+        <div class="cover-card">
+          <div class="cover-card-label">拍摄地点</div>
+          <div class="cover-card-value">皖南·宏村·西递</div>
+        </div>
+        <!-- ★ 时间跨度：可修改下方日期 ★ -->
+        <div class="cover-card">
+          <div class="cover-card-label">时间跨度</div>
+          <div class="cover-card-value">2025.09 — 2026.03</div>
+        </div>
+        <!-- ★ 摄影师/团队：可修改下方文字 ★ -->
+        <div class="cover-card">
+          <div class="cover-card-label">摄影团队</div>
+          <div class="cover-card-value">光影行者摄影社</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span>向下滑动</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 目录页 (Page 2)
+       ============================ -->
+  <section class="page" id="toc">
+    <div class="toc-container">
+      <div class="toc-header">
+        <div class="toc-tag">CATALOG</div>
+        <!-- ★ 采风主题标题：可修改 ★ -->
+        <h2 class="toc-title">光影皖南 · 寻迹徽州</h2>
+      </div>
+
+      <!-- 活动背景简介 -->
+      <div class="toc-desc reveal">
+        <h3>采风主题</h3>
+        <!-- ★ 主题说明文字：可修改 ★ -->
+        <p>以皖南古村落为核心拍摄对象，聚焦徽派建筑的光影变幻、乡间人文风情与自然四季更迭。用镜头记录白墙黛瓦间的岁月痕迹，捕捉晨雾暮霭中的诗意栖居。</p>
+      </div>
+
+      <div class="toc-desc reveal">
+        <h3>活动背景</h3>
+        <!-- ★ 背景说明文字：可修改 ★ -->
+        <p>2025年秋季至2026年春，光影行者摄影社组织两次深度采风行程，途经宏村、西递、呈坎等古村落，累计拍摄作品逾千幅。本辑精选六幅代表作与两段纪录短片，呈现徽州大地最动人的光影瞬间。</p>
+      </div>
+
+      <!-- 缩略图网格：4张照片 + 2个视频 -->
+      <div class="thumb-grid reveal">
+        <!-- 照片缩略图 1-4 -->
+        <div class="thumb-item" data-target="work1">
+          <img data-image="https://agent.qianwen.com/service/c0bdcdd1-00e8-4c/be55c1d66ee31be2ae741ae391959353" alt="古巷红灯" onerror="this.style.display='none'">
+          <div class="thumb-label">古巷红灯</div>
+        </div>
+        <div class="thumb-item" data-target="work2">
+          <img data-image="https://agent.qianwen.com/service/687d31d7-0d4c-47/9129922a782b0e44554670bdb9a9b253" alt="山间日出" onerror="this.style.display='none'">
+          <div class="thumb-label">山间日出</div>
+        </div>
+        <div class="thumb-item" data-target="work3">
+          <img data-image="https://agent.qianwen.com/service/85f9439b-b2be-45/0d32607943022011c06a546e051a6794" alt="街巷人像" onerror="this.style.display='none'">
+          <div class="thumb-label">街巷人像</div>
+        </div>
+        <div class="thumb-item" data-target="work4">
+          <img data-image="https://agent.qianwen.com/service/cc6800ab-bcdb-4b/63507e282c2bc795a2ee3b32b1d342e3" alt="建筑光影" onerror="this.style.display='none'">
+          <div class="thumb-label">建筑光影</div>
+        </div>
+        <!-- 视频缩略图 5-6 -->
+        <div class="thumb-item" data-target="work5">
+          <img data-image="https://agent.qianwen.com/service/1e196852-eb85-43/fd155e996c7c7883596864613f996759" alt="花海田园" onerror="this.style.display='none'">
+          <div class="thumb-video-badge">VIDEO</div>
+          <div class="thumb-play-icon"></div>
+          <div class="thumb-label">花海田园</div>
+        </div>
+        <div class="thumb-item" data-target="work6">
+          <img data-image="https://agent.qianwen.com/service/eea92055-0a99-48/7e93f241fdbe50edf21e64a4117dc138" alt="夜景星空" onerror="this.style.display='none'">
+          <div class="thumb-video-badge">VIDEO</div>
+          <div class="thumb-play-icon"></div>
+          <div class="thumb-label">夜景星空</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 作品页 1 (Page 3)
+       ============================ -->
+  <section class="page work-page" id="work1">
+    <div class="work-container reveal">
+      <div class="work-number">
+        <div class="work-num-line"></div>
+        <span class="work-num-text">NO.01 / 06</span>
+      </div>
+      <div class="work-image-wrap">
+        <img data-image="https://agent.qianwen.com/service/c0bdcdd1-00e8-4c/be55c1d66ee31be2ae741ae391959353" alt="古巷红灯" onerror="this.parentElement.style.background='linear-gradient(135deg,#E8720C,#C45A00)'">
+        <div class="work-image-bar">
+          <!-- ★ 作品标题：可修改 ★ -->
+          <div class="work-image-title">古巷红灯</div>
+        </div>
+      </div>
+      <div class="work-info-card">
+        <!-- ★ 作品说明：可修改 ★ -->
+        <p class="work-desc">宏村月沼旁的古巷深处，两盏红灯笼在飞檐下静静悬挂。晨光穿过窄巷，在白墙上投下斑驳光影，与红灯形成暖冷的微妙对话。画面捕捉了徽州建筑最经典的空间韵律。</p>
+        <div class="work-params">
+          <!-- ★ 拍摄参数：可修改 ★ -->
+          <span class="param-tag"><span class="param-icon">📷</span> Canon R5</span>
+          <span class="param-tag"><span class="param-icon">🔭</span> 24-70mm</span>
+          <span class="param-tag"><span class="param-icon">⚡</span> f/5.6</span>
+          <span class="param-tag"><span class="param-icon">⏱</span> 1/250s</span>
+          <span class="param-tag"><span class="param-icon">🎞</span> ISO 200</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 作品页 2 (Page 4)
+       ============================ -->
+  <section class="page work-page" id="work2">
+    <div class="work-container reveal">
+      <div class="work-number">
+        <div class="work-num-line"></div>
+        <span class="work-num-text">NO.02 / 06</span>
+      </div>
+      <div class="work-image-wrap">
+        <img data-image="https://agent.qianwen.com/service/687d31d7-0d4c-47/9129922a782b0e44554670bdb9a9b253" alt="山间日出" onerror="this.parentElement.style.background='linear-gradient(135deg,#F5A623,#E8720C)'">
+        <div class="work-image-bar">
+          <div class="work-image-title">山间日出</div>
+        </div>
+      </div>
+      <div class="work-info-card">
+        <p class="work-desc">清晨五时登上西递村后的山脊，等待日出穿透远山薄雾的那一刻。金色光线沿山脊线缓缓铺展，层叠的山峦在晨雾中渐次苏醒，大地呈现出最温柔的层次过渡。</p>
+        <div class="work-params">
+          <span class="param-tag"><span class="param-icon">📷</span> Sony A7R IV</span>
+          <span class="param-tag"><span class="param-icon">🔭</span> 70-200mm</span>
+          <span class="param-tag"><span class="param-icon">⚡</span> f/8</span>
+          <span class="param-tag"><span class="param-icon">⏱</span> 1/500s</span>
+          <span class="param-tag"><span class="param-icon">🎞</span> ISO 100</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 作品页 3 (Page 5)
+       ============================ -->
+  <section class="page work-page" id="work3">
+    <div class="work-container reveal">
+      <div class="work-number">
+        <div class="work-num-line"></div>
+        <span class="work-num-text">NO.03 / 06</span>
+      </div>
+      <div class="work-image-wrap">
+        <img data-image="https://agent.qianwen.com/service/85f9439b-b2be-45/0d32607943022011c06a546e051a6794" alt="街巷人像" onerror="this.parentElement.style.background='linear-gradient(135deg,#D4443B,#E8720C)'">
+        <div class="work-image-bar">
+          <div class="work-image-title">巷口回眸</div>
+        </div>
+      </div>
+      <div class="work-info-card">
+        <p class="work-desc">呈坎古村的窄巷中，一位当地居民端着热茶缓步走来。午后的侧光从巷口倾泻而入，将人物轮廓勾勒得温暖而生动。背景虚化的马头墙交代了空间纵深，一个不经意的回眸成为最自然的人像。</p>
+        <div class="work-params">
+          <span class="param-tag"><span class="param-icon">📷</span> Canon R5</span>
+          <span class="param-tag"><span class="param-icon">🔭</span> 85mm f/1.4</span>
+          <span class="param-tag"><span class="param-icon">⚡</span> f/2.0</span>
+          <span class="param-tag"><span class="param-icon">⏱</span> 1/320s</span>
+          <span class="param-tag"><span class="param-icon">🎞</span> ISO 400</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 作品页 4 (Page 6)
+       ============================ -->
+  <section class="page work-page" id="work4">
+    <div class="work-container reveal">
+      <div class="work-number">
+        <div class="work-num-line"></div>
+        <span class="work-num-text">NO.04 / 06</span>
+      </div>
+      <div class="work-image-wrap">
+        <img data-image="https://agent.qianwen.com/service/cc6800ab-bcdb-4b/63507e282c2bc795a2ee3b32b1d342e3" alt="建筑光影" onerror="this.parentElement.style.background='linear-gradient(135deg,#4a2800,#E8720C)'">
+        <div class="work-image-bar">
+          <div class="work-image-title">光影廊道</div>
+        </div>
+      </div>
+      <div class="work-info-card">
+        <p class="work-desc">徽派祠堂内的长廊，正午阳光透过格栅窗棂，在地面与立柱上投下规律的明暗交替。强烈的光影对比将建筑的几何美感推向极致，光与影本身成为了最好的构图元素。</p>
+        <div class="work-params">
+          <span class="param-tag"><span class="param-icon">📷</span> Nikon Z7 II</span>
+          <span class="param-tag"><span class="param-icon">🔭</span> 14-24mm</span>
+          <span class="param-tag"><span class="param-icon">⚡</span> f/11</span>
+          <span class="param-tag"><span class="param-icon">⏱</span> 1/125s</span>
+          <span class="param-tag"><span class="param-icon">🎞</span> ISO 64</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 作品页 5 - 视频 (Page 7)
+       ============================ -->
+  <section class="page work-page" id="work5">
+    <div class="work-container reveal">
+      <div class="work-number">
+        <div class="work-num-line"></div>
+        <span class="work-num-text">NO.05 / 06 · VIDEO</span>
+      </div>
+      <!--
+        视频播放器说明：
+        修改 src 属性值即可更换视频文件。
+        当前配置：../p/202620260618yuhcf.mp4
+        支持格式：mp4 (H.264)、webm 等主流格式
+      -->
+      <div class="work-video-wrap">
+        <video controls playsinline preload="metadata" poster="">
+          <source src="../p/2026/20260618yuhcf.mp4" type="video/mp4">
+          您的浏览器不支持视频播放
+        </video>
+        <div class="work-video-bar">
+          <div class="work-image-title">春日花海</div>
+        </div>
+      </div>
+      <div class="work-info-card">
+        <p class="work-desc">三月，呈坎村外的油菜花田进入盛花期。短片以航拍与地面交替的视角，记录了晨雾散去后花田苏醒的全过程。蜜蜂、农人与远山构成一幅流动的田园画卷。</p>
+        <div class="work-params">
+          <span class="param-tag"><span class="param-icon">🎬</span> DJI Mavic 3 + Sony FX3</span>
+          <span class="param-tag"><span class="param-icon">⏱</span> 时长 2:38</span>
+          <span class="param-tag"><span class="param-icon">📐</span> 4K / 24fps</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 作品页 6 - 视频 (Page 8)
+       ============================ -->
+  <section class="page work-page" id="work6">
+    <div class="work-container reveal">
+      <div class="work-number">
+        <div class="work-num-line"></div>
+        <span class="work-num-text">NO.06 / 06 · VIDEO</span>
+      </div>
+      <div class="work-image-wrap">
+        <img data-image="https://agent.qianwen.com/service/eea92055-0a99-48/7e93f241fdbe50edf21e64a4117dc138" alt="夜景星空" onerror="this.parentElement.style.background='linear-gradient(135deg,#1a0a00,#4a2800)'">
+        <div class="work-image-bar">
+          <div class="work-image-title">星河入梦</div>
+        </div>
+      </div>
+      <div class="work-info-card">
+        <p class="work-desc">秋夜的宏村，月沼倒映着满天星斗。短片采用延时摄影与实时拍摄交替剪辑，从日落到银河升起，完整呈现古村从喧嚣到静谧的过渡。星空下的马头墙剪影，是徽州最安静的模样。</p>
+        <div class="work-params">
+          <span class="param-tag"><span class="param-icon">🎬</span> Sony A7S III</span>
+          <span class="param-tag"><span class="param-icon">⏱</span> 时长 3:15</span>
+          <span class="param-tag"><span class="param-icon">📐</span> 4K / 延时+实时</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 结束页 (Page 9)
+       ============================ -->
+  <section class="page" id="ending">
+    <div class="ending-content">
+      <div class="ending-icon">
+        <div class="ending-icon-inner"></div>
+      </div>
+      <h2 class="ending-title">感谢观看</h2>
+      <p class="ending-subtitle">THANK YOU FOR VIEWING</p>
+      <div class="ending-divider"></div>
+      <div class="ending-info">
+        <!-- ★ 制作时间：可修改 ★ -->
+        <div class="ending-info-item">
+          <div class="ending-info-label">制作时间</div>
+          <div class="ending-info-value">2026年10月</div>
+        </div>
+        <!-- ★ 联系方式：可修改 ★ -->
+        <div class="ending-info-item">
+          <div class="ending-info-label">反馈与联系</div>
+          <div class="ending-info-value">photo@guangying.club</div>
+        </div>
+        <!-- ★ 社交账号：可修改 ★ -->
+        <div class="ending-info-item">
+          <div class="ending-info-label">社交平台</div>
+          <div class="ending-info-value">公众号：光影行者</div>
+        </div>
+      </div>
+      <div class="ending-footer">
+        <!-- ★ 版权信息：可修改 ★ -->
+        <p>© 2026 光影行者摄影社 · 版权所有</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       SECTION: 脚本
+       ============================ -->
+  <script>
+    /* ============================================
+       1. 背景图片注入（防转义：通过 JS 赋值而非内联 src）
+       ============================================ */
+    (function injectBackgrounds() {
+      // 封面背景图 —— 替换 URL 即可更换封面底图
+      var coverImg = 'https://agent.qianwen.com/service/f8a7e547-d0da-44/848908e1bd04e6c7e11aca14a9f8a661';
+      document.getElementById('cover').style.setProperty('--bg', 'url(' + coverImg + ')');
+      var coverBefore = document.querySelector('#cover');
+      if (coverBefore) {
+        coverBefore.style.backgroundImage = 'none'; // 清除 CSS 的
+      }
+      // 直接给 ::before 注入背景（通过 CSS 自定义属性 + style）
+      var styleSheet = document.styleSheets[0];
+      styleSheet.insertRule(
+        '#cover::before { background-image: url("' + coverImg + '") !important; }',
+        styleSheet.cssRules.length
+      );
+
+      // 结束页背景图 —— 替换 URL 即可更换结束页底图
+      var endingImg = 'https://agent.qianwen.com/service/35027708-405f-41/412fa2c915c8b7990d92b7cfa0785e74';
+      styleSheet.insertRule(
+        '#ending::before { background-image: url("' + endingImg + '") !important; }',
+        styleSheet.cssRules.length
+      );
+    })();
+
+    /* ============================================
+       2. 缩略图及内容图片加载（data-image → img.src）
+       ============================================ */
+    (function loadImages() {
+      var imgs = document.querySelectorAll('img[data-image]');
+      for (var i = 0; i < imgs.length; i++) {
+        var img = imgs[i];
+        img.src = img.dataset.image;
+      }
+    })();
+
+    /* ============================================
+       3. 缩略图点击跳转到对应作品页
+       ============================================ */
+    (function setupThumbNav() {
+      var thumbs = document.querySelectorAll('.thumb-item[data-target]');
+      for (var i = 0; i < thumbs.length; i++) {
+        thumbs[i].addEventListener('click', function() {
+          var targetId = this.dataset.target;
+          var target = document.getElementById(targetId);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      }
+    })();
+
+    /* ============================================
+       4. 导航圆点指示器
+       ============================================ */
+    (function setupNavDots() {
+      // 所有页面 section
+      var pages = document.querySelectorAll('.page');
+      var dotsContainer = document.getElementById('navDots');
+
+      // 生成圆点
+      for (var i = 0; i < pages.length; i++) {
+        var dot = document.createElement('div');
+        dot.className = 'nav-dot';
+        dot.dataset.index = i;
+        dot.setAttribute('role', 'button');
+        dot.setAttribute('aria-label', '跳转到第' + (i + 1) + '页');
+        // 点击圆点跳转
+        (function(index) {
+          dot.addEventListener('click', function() {
+            pages[index].scrollIntoView({ behavior: 'smooth' });
+          });
+        })(i);
+        dotsContainer.appendChild(dot);
+      }
+
+      var dots = dotsContainer.querySelectorAll('.nav-dot');
+
+      // 监听滚动，高亮当前页圆点
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            var index = Array.prototype.indexOf.call(pages, entry.target);
+            dots.forEach(function(d, di) {
+              d.classList.toggle('active', di === index);
+            });
+          }
+        });
+      }, { threshold: 0.5 });
+
+      pages.forEach(function(page) { observer.observe(page); });
+    })();
+
+    /* ============================================
+       5. 滚动入场动画（IntersectionObserver）
+       ============================================ */
+    (function setupReveal() {
+      var reveals = document.querySelectorAll('.reveal');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.15 });
+
+      reveals.forEach(function(el) { observer.observe(el); });
+    })();
+
+    /* ============================================
+       6. 背景音乐控制
+       如需启用背景音乐：
+       ① 在 HTML 中的 <audio> 标签内添加 <source src="你的音频地址.mp3">
+       ② 下方代码已处理播放/暂停切换逻辑
+       ============================================ */
+    (function setupMusic() {
+      var btn = document.getElementById('musicBtn');
+      var audio = document.getElementById('bgMusic');
+      var isPlaying = false;
+
+      // 检测是否已配置音频源（audio.src 属性 或 <source> 子元素）
+      function hasAudioSource() {
+        // audio.src 存在且非空字符串
+        if (audio.src && audio.src.trim() !== '') return true;
+        // 或者存在 <source src="..."> 子元素
+        var sourceEl = audio.querySelector('source[src]');
+        if (sourceEl && sourceEl.getAttribute('src').trim() !== '') return true;
+        return false;
+      }
+
+      btn.addEventListener('click', function() {
+        if (!hasAudioSource()) {
+          // 未设置音频源时的友好提示
+          showToast('请先在代码的 <audio> 标签中设置 src 属性');
+          return;
+        }
+        if (isPlaying) {
+          audio.pause();
+          btn.classList.remove('playing');
+          isPlaying = false;
+        } else {
+          var playPromise = audio.play();
+          if (playPromise !== undefined) {
+            playPromise.then(function() {
+              btn.classList.add('playing');
+              isPlaying = true;
+            }).catch(function(err) {
+              // 区分不同类型的播放错误
+              if (err.name === 'NotAllowedError') {
+                showToast('浏览器限制自动播放，请点击页面后再试');
+              } else {
+                showToast('音频加载失败，请检查文件路径是否正确');
+                console.warn('音频播放失败:', err.message, '当前src:', audio.src || audio.currentSrc);
+              }
+            });
+          }
+        }
+      });
+
+      // 简易 toast 提示
+      function showToast(msg) {
+        var toast = document.createElement('div');
+        toast.textContent = msg;
+        toast.style.cssText = 'position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);'
+          + 'background:rgba(0,0,0,0.75);color:#fff;padding:0.6rem 1.2rem;border-radius:8px;'
+          + 'font-size:0.8rem;z-index:999;animation:fadeInUp 0.3s ease;white-space:nowrap;';
+        document.body.appendChild(toast);
+        setTimeout(function() {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.3s';
+          setTimeout(function() { toast.remove(); }, 300);
+        }, 2000);
+      }
+    })();
+
+    /* ============================================
+       7. 封面下滑提示：点击后滚动到目录页
+       ============================================ */
+    (function setupScrollHint() {
+      var hint = document.querySelector('.scroll-hint');
+      if (hint) {
+        hint.style.cursor = 'pointer';
+        hint.addEventListener('click', function() {
+          document.getElementById('toc').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

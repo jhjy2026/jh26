@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>秋日拾光 · 摄影图库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e8a33d' d='M12 2C6.9 2 3 6 3 10.8c0 1.9.8 3.6 2 5v5.2c0 .6.4 1 1 1h3v-4h2v4h2v-4h2v4h2v-4h2v4h2v-4h1.8v-2H19v-3.2c1.2-1.4 2-3.1 2-5C21 6 17.1 2 12 2zM9.5 9.5c.6-1.6 1.7-2.8 2.5-2.8s1.9 1.2 2.5 2.8c.3.8.5 1.7.5 2.5 0 .8-.2 1.7-.5 2.5-.6 1.6-1.7 2.8-2.5 2.8s-1.9-1.2-2.5-2.8c-.3-.8-.5-1.7-.5-2.5 0-.8.2-1.7.5-2.5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;600&display=swap">
+<style>
+:root{
+  --bg:#0f0f0f;
+  --surface:#171717;
+  --border:rgba(255,255,255,.08);
+  --text-main:#ececec;
+  --text-sub:#9a9a9a;
+  --accent:#e8a33d;
+  --accent-soft:rgba(232,163,61,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--text-main);
+  font-family:"Noto Sans SC",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-weight:400;
+  line-height:1.7;
+}
+
+/* ===== 顶栏 ===== */
+.site-head{
+  text-align:center;
+  padding:56px 20px 28px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(232,163,61,.10), transparent 60%),
+    var(--bg);
+}
+.site-head .kicker{
+  font-size:.78rem;letter-spacing:.34em;color:var(--accent);text-transform:uppercase;
+  margin-bottom:14px;
+}
+.site-head h1{
+  font-family:"Noto Serif SC",serif;
+  font-size:clamp(1.9rem,4.4vw,3rem);
+  font-weight:700;
+  letter-spacing:.04em;
+}
+.site-head p{color:var(--text-sub);margin-top:12px;font-size:.92rem;font-weight:300}
+
+/* ===== 胶囊导航（吸顶 + 居中 + 可横向滚动） ===== */
+.nav-tabs{
+  position:sticky;top:0;z-index:100;
+  background:rgba(15,15,15,.82);
+  backdrop-filter:blur(16px) saturate(180%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  box-shadow:0 6px 20px rgba(0,0,0,.16);
+  display:flex;justify-content:center;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding:8px 16px;
+}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{
+  flex:0 0 auto;
+  padding:10px 22px;margin:0 4px;
+  font-size:.92rem;font-weight:500;letter-spacing:.02em;
+  color:var(--text-sub);
+  border-radius:999px;
+  white-space:nowrap;
+  transition:color .25s, background .25s, box-shadow .25s;
+  min-width:44px;min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+  border:none;background:transparent;cursor:pointer;font-family:inherit;
+}
+.nav-tab:hover{color:var(--text-main);background:rgba(255,255,255,.08)}
+.nav-tab.active{
+  color:#fff;font-weight:600;
+  background:var(--accent);
+  box-shadow:0 4px 16px -4px rgba(232,163,61,.45);
+}
+.nav-tab:first-child{margin-left:auto}
+.nav-tab:last-child{margin-right:auto}
+.nav-tab .count{
+  margin-left:7px;font-size:.72rem;opacity:.75;font-weight:400;
+}
+
+/* ===== 瀑布流 ===== */
+.masonry-wrap{padding:26px 20px 40px;max-width:1440px;margin:0 auto}
+.masonry{columns:1;column-gap:18px}
+@media(min-width:600px){.masonry{columns:2}}
+@media(min-width:960px){.masonry{columns:3}}
+.photo-card{
+  break-inside:avoid;-webkit-column-break-inside:avoid;
+  margin-bottom:18px;border-radius:14px;overflow:hidden;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  transition:transform .3s, box-shadow .3s, border-color .3s;
+  cursor:pointer;display:block;text-align:left;width:100%;
+}
+.photo-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 34px rgba(0,0,0,.4);
+  border-color:rgba(232,163,61,.35);
+}
+.photo-card .img-box{position:relative;background:var(--surface)}
+.photo-card img,
+.photo-card video{
+  width:100%;display:block;aspect-ratio:auto;
+  object-fit:cover;transition:transform .5s;
+}
+.photo-card:hover img,
+.photo-card:hover video{transform:scale(1.03)}
+.photo-card .badge{
+  position:absolute;top:10px;left:10px;
+  font-size:.7rem;color:#fff;letter-spacing:.05em;
+  padding:4px 11px;border-radius:999px;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);
+}
+/* 视频卡片：播放钮 + 时长角标 */
+.photo-card .play-ico{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:54px;height:54px;border-radius:50%;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(4px);
+  color:#fff;border:2px solid rgba(255,255,255,.6);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s, transform .2s;
+}
+.photo-card:hover .play-ico{background:var(--accent);transform:translate(-50%,-50%) scale(1.08)}
+.photo-card .dur{
+  position:absolute;right:10px;bottom:10px;
+  font-size:.7rem;color:#fff;letter-spacing:.03em;
+  padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.6);
+}
+.photo-card .meta{padding:12px 15px 13px}
+.photo-card .meta h3{
+  font-family:"Noto Serif SC",serif;font-size:.98rem;font-weight:600;
+  margin:0;line-height:1.4;
+}
+.photo-card .meta p{margin:5px 0 0;font-size:.8rem;color:var(--text-sub)}
+.photo-card .meta .auth{
+  display:inline-flex;align-items:center;gap:6px;
+}
+.photo-card .meta .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block}
+
+/* ===== 空态 ===== */
+.empty{
+  text-align:center;padding:70px 20px;color:var(--text-sub);
+  font-size:.95rem;
+}
+.empty b{color:var(--text-main);font-weight:500}
+
+/* ===== 评论区 ===== */
+.comments-sec{max-width:820px;margin:0 auto;padding:10px 20px 60px}
+.comments-sec .sec-title{
+  font-family:"Noto Serif SC",serif;font-size:1.25rem;font-weight:700;
+  display:flex;align-items:baseline;gap:12px;margin-bottom:22px;
+}
+.comments-sec .sec-title .n{color:var(--accent);font-size:.9rem;font-weight:600}
+.comment{
+  padding:18px 0;border-bottom:1px solid var(--border);
+}
+.comment:last-child{border-bottom:none}
+.comment .head{display:flex;align-items:baseline;gap:12px}
+.comment .head .name{font-weight:600;font-size:.95rem}
+.comment .head .time{font-size:.76rem;color:var(--text-sub)}
+.comment .head .cat{
+  margin-left:auto;font-size:.72rem;color:var(--accent);
+  background:var(--accent-soft);padding:2px 10px;border-radius:999px;
+}
+.comment p{font-size:.92rem;color:#cfcfcf;margin-top:8px;font-weight:300;line-height:1.9}
+.comment .tags{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.comment .tags span{
+  font-size:.72rem;color:var(--text-sub);
+  background:rgba(255,255,255,.05);padding:3px 10px;border-radius:999px;
+}
+
+/* ===== 灯箱（已修：放开 76vh 高度上限，大图完整放大） ===== */
+.lightbox{
+  position:fixed;inset:0;z-index:200;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(8px);
+  padding:24px;
+}
+.lightbox.open{display:flex}
+.lightbox .stage{
+  max-width:94vw;max-height:92vh;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.lightbox img{
+  width:auto;height:auto;
+  max-width:94vw;max-height:88vh;
+  object-fit:contain;display:block;border-radius:12px;
+}
+.lightbox video{
+  width:auto;height:auto;
+  max-width:94vw;max-height:88vh;
+  object-fit:contain;display:block;border-radius:12px;
+  background:#000;
+}
+.lightbox .meta{color:var(--text-sub);font-size:.9rem;text-align:center}
+.lightbox .meta b{color:var(--text-main);font-weight:600;font-family:"Noto Serif SC",serif;font-size:1.05rem}
+.lightbox .close,.lightbox .prev,.lightbox .next{
+  position:fixed;border:none;cursor:pointer;font-size:1.4rem;
+  color:#fff;background:rgba(255,255,255,.08);border-radius:50%;
+  width:48px;height:48px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.lightbox .close:hover,.lightbox .prev:hover,.lightbox .next:hover{background:rgba(255,255,255,.2)}
+.lightbox .close{top:24px;right:24px}
+.lightbox .prev{left:20px;top:50%;transform:translateY(-50%)}
+.lightbox .next{right:20px;top:50%;transform:translateY(-50%)}
+
+footer{
+  text-align:center;color:var(--text-sub);font-size:.78rem;
+  padding:30px 20px 40px;border-top:1px solid var(--border);
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 视图：顶栏 ===== -->
+<header class="site-head">
+  <div class="kicker">Autumn · Photography</div>
+  <h1>秋日拾光</h1>
+  <p>镜头收进一片叶落的温柔 · 八位摄影师记录的秋天</p>
+</header>
+
+<!-- ===== 视图：分类导航 ===== -->
+<nav class="nav-tabs" id="nav" aria-label="分类筛选">
+  <button class="nav-tab active" data-category="all">全部 <span class="count"></span></button>
+  <button class="nav-tab" data-category="landscape">风光 <span class="count"></span></button>
+  <button class="nav-tab" data-category="portrait">人像 <span class="count"></span></button>
+  <button class="nav-tab" data-category="street">街拍 <span class="count"></span></button>
+  <button class="nav-tab" data-category="still-life">静物 <span class="count"></span></button>
+</nav>
+
+<!-- ===== 视图：瀑布流 ===== -->
+<section class="masonry-wrap">
+  <div class="masonry" id="gallery"></div>
+</section>
+
+<!-- ===== 视图：评论区 ===== -->
+<section class="comments-sec">
+  <h2 class="sec-title">评论区 <span class="n" id="commentCount"></span></h2>
+  <div id="comments"></div>
+</section>
+
+<!-- ===== 灯箱 ===== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <img id="lbImg" src="" alt="">
+  <video id="lbVideo" controls playsinline style="display:none"></video>
+  <div class="meta"><b id="lbTitle"></b> · <span id="lbAuthor"></span></div>
+  <button class="close" id="lbClose" aria-label="关闭"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4Z"/></svg></button>
+  <button class="prev" id="lbPrev" aria-label="上一张"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4-6-6 6-6Z"/></svg></button>
+  <button class="next" id="lbNext" aria-label="下一张"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8.6 4.6 15 12l-6.4 6.4-1.4-1.4 6-6-6-6Z"/></svg></button>
+</div>
+
+<footer>秋日拾光 · 摄影社区小站</footer>
+
+<script>
+/* =========================================================
+   演示用数据（此处内联，保证双击可直接打开）
+   实际项目里这两段来自独立的 data.js，主程序只负责渲染。
+   ========================================================= */
+var PHOTOS = [
+  {id:1,title:'银杏大道',author:'林小鹿',category:'landscape',  color:'#c4943a', url:'../p/2026/IMGSV-04.jpg'},
+  {id:2,title:'窗边少女',author:'陈一凡',category:'portrait',   color:'#8b6b4a', url:'../p/2026/IMGP6747y_s.jpg'},
+  {id:3,title:'落叶长椅',author:'王大山',category:'street',     color:'#6b7c3e', url:'../p/2026/IMGSV-03.jpg'},
+  {id:4,title:'柿子红了',author:'苏小暖',category:'still-life', color:'#c45a3a', url:'../p/2026/IMGP9924a.gif'},
+  {id:5,title:'晨雾湖畔',author:'赵云开',category:'landscape',  color:'#5a7a8b', url:'../p/2026/IMGP6313a.jpg'},
+  {id:6,title:'老巷时光',author:'周半仙',category:'street',     color:'#7a6b5a', url:'https://agent.qianwen.com/service/e5933ca8-4502-41/995e657fffb9d96fadac8668104fe905'},
+  {id:7,title:'秋日私语',author:'李沐阳',category:'portrait',   color:'#9b7a5a', url:'https://agent.qianwen.com/service/e5933ca8-4502-41/a6618e18cf88b580ff415f9230502efe'},
+  {id:8,title:'丰收时节',author:'何田田',category:'still-life', color:'#b8923e', url:'https://agent.qianwen.com/service/e5933ca8-4502-41/ec748f2d1e4936085b66e903d7a762c5'},
+  /* 短视频作品：title / author / category / duration 为占位，请按实际情况修改 */
+  {id:9,title:'秋日片段',author:'林小鹿',category:'landscape',  color:'#c4943a',
+   type:'video', videoUrl:'../p/2026/20260618yuhcf.mp4', duration:'0:30'}
+];
+var COMMENTS = [
+  {name:'林小鹿',time:'10-22 14:30',content:'这周去了趟植物园，银杏叶正好全黄了，光线穿过树叶的感觉太美了。建议大家早上9点前去，光线最柔和。',tags:['拍摄技巧','银杏']},
+  {name:'陈一凡',time:'10-23 09:15',content:'想请教大家，拍秋日人像用什么焦段比较好？我手里有50和85两个定焦，感觉85压缩感更强但空间受限。',tags:['器材讨论','人像']},
+  {name:'王大山',time:'10-23 20:45',content:'今天在老街拍到一张特别满意的街拍，一个老人坐在门口晒太阳，旁边趴着一只猫。那种安静的秋日氛围绝了。',tags:['街拍','故事感']},
+  {name:'苏小暖',time:'10-24 11:00',content:'分享一个小技巧：拍柿子的话可以试试逆光，果肉会透出暖暖的橙色，特别好看。注意曝光补偿要加一档。',tags:['拍摄技巧','静物']}
+];
+
+var CATEGORY_NAMES = {landscape:'风光', portrait:'人像', street:'街拍', 'still-life':'静物'};
+
+/* ===== 渲染：瀑布流 ===== */
+var gallery = document.getElementById('gallery');
+var currentList = PHOTOS;
+
+function cardHTML(p){
+  var isV = p.type==='video';
+  /* 视频用 <video> 自动取首帧当缩略图（无需 poster 文件），图片照常 <img> */
+  var media = isV
+    ? '<video src="'+p.videoUrl+'#t=0.5" preload="metadata" muted playsinline></video>' +
+      '<span class="play-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>' +
+      '<span class="dur">'+p.duration+'</span>'
+    : '<img src="'+p.url+'" alt="'+p.title+'" loading="lazy" onerror="this.parentNode.style.minHeight=\'220px\'">';
+  return '' +
+    '<div class="photo-card" data-id="'+p.id+'" role="button" tabindex="0">' +
+      '<div class="img-box">' +
+        media +
+        '<span class="badge">'+ (CATEGORY_NAMES[p.category]||p.category) +'</span>' +
+      '</div>' +
+      '<div class="meta">' +
+        '<h3>'+p.title+'</h3>' +
+        '<p class="auth"><span class="dot"></span>'+p.author+'</p>' +
+      '</div>' +
+    '</div>';
+}
+function renderGallery(list){
+  currentList = list;
+  if(!list.length){
+    gallery.innerHTML = '<div class="empty">该分类下还没有作品<br><b>换个分类看看吧</b></div>';
+    return;
+  }
+  gallery.innerHTML = list.map(cardHTML).join('');
+}
+
+/* ===== 渲染：评论 ===== */
+var commentsBox = document.getElementById('comments');
+document.getElementById('commentCount').textContent = '（'+COMMENTS.length+'）';
+commentsBox.innerHTML = COMMENTS.map(function(c){
+  return '' +
+    '<article class="comment">' +
+      '<div class="head"><span class="name">'+c.name+'</span><span class="time">'+c.time+'</span><span class="cat">社区</span></div>' +
+      '<p>'+c.content+'</p>' +
+      '<div class="tags">'+c.tags.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>' +
+    '</article>';
+}).join('');
+
+/* ===== 分类筛选联动 ===== */
+var nav = document.getElementById('nav');
+nav.addEventListener('click', function(e){
+  var tab = e.target.closest('.nav-tab');
+  if(!tab) return;
+  nav.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  tab.classList.add('active');
+  var c = tab.getAttribute('data-category');
+  renderGallery(c==='all' ? PHOTOS : PHOTOS.filter(function(p){return p.category===c;}));
+});
+
+/* 每个 Tab 显示该分类的数量 */
+nav.querySelectorAll('.nav-tab').forEach(function(t){
+  var c = t.getAttribute('data-category');
+  var n = c==='all' ? PHOTOS.length : PHOTOS.filter(function(p){return p.category===c;}).length;
+  t.querySelector('.count').textContent = n;
+});
+
+/* ===== 灯箱 ===== */
+var lb = document.getElementById('lightbox');
+var lbImg = document.getElementById('lbImg');
+var lbVideo = document.getElementById('lbVideo');
+var lbTitle = document.getElementById('lbTitle');
+var lbAuthor = document.getElementById('lbAuthor');
+var lbIndex = -1;
+
+function openLightbox(i){
+  if(!currentList.length) return;
+  lbIndex = (i + currentList.length) % currentList.length;
+  var p = currentList[lbIndex];
+  if(p.type==='video'){
+    /* 视频：显示播放器并自动播放 */
+    lbImg.style.display='none';
+    lbVideo.style.display='block';
+    lbVideo.src = p.videoUrl;   /* 不设 poster：直接显示视频首帧，避免闪封面 */
+    lbVideo.play().catch(function(){});
+  } else {
+    /* 图片：先停掉并释放视频，再显示图片 */
+    lbVideo.pause(); lbVideo.removeAttribute('src'); lbVideo.load();
+    lbVideo.style.display='none';
+    lbImg.style.display='block';
+    lbImg.src = p.url; lbImg.alt = p.title;
+  }
+  lbTitle.textContent = p.title;
+  lbAuthor.textContent = p.author + (p.type==='video' ? ' · 视频' : '');
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLightbox(){
+  lbVideo.pause(); lbVideo.removeAttribute('src'); lbVideo.load();
+  lb.classList.remove('open');
+  document.body.style.overflow='';
+}
+gallery.addEventListener('click', function(e){
+  var card = e.target.closest('.photo-card');
+  if(!card) return;
+  openLightbox(currentList.findIndex(function(p){return p.id===+card.getAttribute('data-id');}));
+});
+gallery.addEventListener('keydown', function(e){
+  if(e.key!=='Enter' && e.key!==' ') return;
+  var card = e.target.closest('.photo-card');
+  if(card){ e.preventDefault(); openLightbox(currentList.findIndex(function(p){return p.id===+card.getAttribute('data-id');})); }
+});
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+document.getElementById('lbPrev').addEventListener('click', function(){ openLightbox(lbIndex-1); });
+document.getElementById('lbNext').addEventListener('click', function(){ openLightbox(lbIndex+1); });
+lb.addEventListener('click', function(e){ if(e.target===lb) closeLightbox(); });
+document.addEventListener('keydown', function(e){
+  if(!lb.classList.contains('open')) return;
+  if(e.key==='Escape') closeLightbox();
+  else if(e.key==='ArrowLeft') openLightbox(lbIndex-1);
+  else if(e.key==='ArrowRight') openLightbox(lbIndex+1);
+});
+
+/* 初始渲染 */
+renderGallery(PHOTOS);
+</script>
+</body>
+</html>

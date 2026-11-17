@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市光影 · 专题摄影展</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0e0e0e;--surface:#1a1a1a;--text:#f0ece4;
+  --text-muted:#9a9590;--accent:#c8a96e;--accent-dim:#8a7540;--radius:12px
+}
+html{scroll-behavior:smooth}
+body{
+  
+  background:var(--bg);
+    background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 20% 50%, rgba(200,169,110,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(200,169,110,0.04) 0%, transparent 40%);
+.hero{
+  position:relative;height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;overflow:hidden
+}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg video,.hero-bg img{
+  width:100%;height:100%;object-fit:cover;filter:brightness(.35) saturate(.8)
+}
+.hero-bg::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(14,14,14,.3) 0%,rgba(14,14,14,.7) 100%)
+}
+.hero-content{position:relative;z-index:2;padding:0 24px}
+.hero-tag{
+  display:inline-block;font-size:12px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--accent);border:1px solid var(--accent-dim);padding:6px 18px;
+  border-radius:20px;margin-bottom:24px
+}
+.hero-title{font-size:clamp(36px,8vw,72px);font-weight:300;letter-spacing:6px;margin-bottom:16px}
+.hero-subtitle{font-size:clamp(14px,3vw,18px);color:var(--text-muted);max-width:480px;margin:0 auto 36px}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:8px;padding:14px 36px;
+  background:var(--accent);color:#1a1a1a;border:none;border-radius:30px;
+  font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .3s
+}
+.hero-cta:hover{background:#d4b87a}
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:1;
+  animation:bounce 2s infinite;color:var(--text-muted);font-size:24px
+}
+@keyframes bounce{
+  0%,100%{transform:translateX(-50%) translateY(0)}
+  50%{transform:translateX(-50%) translateY(8px)}
+}
+.section{max-width:960px;margin:0 auto;padding:80px 24px}
+.section-tag{font-size:12px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+.section-title{font-size:clamp(24px,5vw,36px);font-weight:300;margin-bottom:24px}
+.about-text{color:var(--text-muted);font-size:16px;max-width:640px}
+.gallery-header{max-width:960px;margin:0 auto;padding:0 24px 32px}
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:16px;max-width:960px;margin:0 auto;padding:0 24px 80px
+}
+.gallery-item{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  aspect-ratio:3/4;cursor:pointer;opacity:0;transform:translateY(30px);
+  transition:opacity .6s ease,transform .6s ease
+}
+.gallery-item.visible{opacity:1;transform:translateY(0)}
+.gallery-item:hover .overlay{opacity:1}
+.gallery-item:hover img,.gallery-item:hover video{transform:scale(1.05)}
+.gallery-item img,.gallery-item video{
+  width:100%;height:100%;object-fit:cover;transition:transform .5s ease;display:block
+}
+
+.gallery-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  transition: border-color .4s;
+  z-index: 2;
+  pointer-events: none;
+}
+.gallery-item:hover::before {
+  border-color: rgba(200, 169, 110, 0.4);
+}
+
+.overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 60%);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:20px;opacity:0;transition:opacity .3s
+}
+.photo-title{font-size:18px;font-weight:600;margin-bottom:4px}
+.photo-meta{font-size:13px;color:var(--text-muted)}
+.lightbox{
+  position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s
+}
+.lightbox.open{opacity:1;pointer-events:auto}
+.lightbox-close{
+  position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:none;color:#fff;font-size:22px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;z-index:10
+}
+.lightbox-counter{
+  position:absolute;top:20px;left:50%;transform:translateX(-50%);
+  font-size:14px;color:var(--text-muted)
+}
+.lightbox-img-wrap{
+  max-width:90vw;max-height:70vh;display:flex;align-items:center;justify-content:center
+}
+.lightbox-info{margin-top:20px;text-align:center;padding:0 24px}
+.lightbox-info h3{font-size:20px;font-weight:500;margin-bottom:6px}
+.lightbox-info p{font-size:14px;color:var(--text-muted);margin-bottom:12px}
+.param{
+  display:inline-block;font-size:12px;color:var(--accent);
+  background:rgba(200,169,110,.12);padding:4px 10px;border-radius:4px;margin:3px 4px
+}
+.lb-nav{
+  position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;
+  border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#fff;
+  font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .2s
+}
+.lb-nav:hover{background:rgba(255,255,255,.18)}
+.lb-prev{left:16px}
+.lb-next{right:16px}
+.share-mask{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1100;
+  opacity:0;pointer-events:none;transition:opacity .3s
+}
+.share-mask.open{opacity:1;pointer-events:auto}
+.share-card{
+  position:fixed;bottom:0;left:0;right:0;z-index:1200;background:var(--surface);
+  border-radius:20px 20px 0 0;padding:24px;transform:translateY(100%);
+  transition:transform .35s ease
+}
+.share-card.open{transform:translateY(0)}
+.share-card h3{font-size:16px;margin-bottom:20px;text-align:center}
+.share-actions{display:flex;justify-content:center;gap:24px}
+.share-btn{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:none;border:none;color:var(--text);cursor:pointer;font-size:13px
+}
+.share-icon{
+  width:52px;height:52px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:24px
+}
+.share-icon.link{background:#333}
+.share-icon.wechat{background:#07c160}
+.share-icon.save{background:var(--accent-dim)}
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(40,40,40,.95);color:#fff;padding:12px 24px;border-radius:8px;
+  font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .3s;z-index:2000
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottom-bar{position:fixed;bottom:20px;right:20px;z-index:900;display:flex;flex-direction:column;gap:12px}
+.fab{
+  width:48px;height:48px;border-radius:50%;background:var(--surface);
+  border:1px solid rgba(255,255,255,.1);color:var(--text);font-size:20px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);transition:background .2s
+}
+.fab:hover{background:#2a2a2a}
+.fab.active{color:var(--accent);border-color:var(--accent-dim)}
+.music-bars{display:flex;align-items:flex-end;gap:2px;height:16px}
+.music-bars span{
+  display:block;width:3px;background:currentColor;border-radius:2px;height:4px
+}
+.music-bars.playing span{animation:bar .6s ease infinite alternate}
+.music-bars.playing span:nth-child(2){animation-delay:.15s}
+.music-bars.playing span:nth-child(3){animation-delay:.3s}
+@keyframes bar{to{height:14px}}
+footer{text-align:center;padding:48px 24px;color:var(--text-muted);font-size:13px}
+footer a{color:var(--accent);text-decoration:none}
+
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.5) 0%,
+    rgba(0,0,0,0.5) 50%,
+    rgba(0,0,0,0.5) 100%
+  );
+  z-index: 1;
+}
+
+/* 音乐按钮 - 旋转音符 */
+.music-fab {
+  position: relative;
+  font-size: 22px;
+  color: var(--accent);
+}
+.music-note {
+  display: inline-block;
+  transition: transform .3s;
+}
+.music-fab.playing .music-note {
+  animation: noteSpin 2s linear infinite;
+}
+@keyframes noteSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-bg">
+    <!-- 先显示图片，视频加载后覆盖 -->
+  <img src="../p/2026/IMGSV-04.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+    <video autoplay muted loop playsinline>
+      <source src="https://jhjy2026.github.io/jh26/p/2026/20260618yuhcf.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="hero-content">
+    <span class="hero-tag">Photography Exhibition</span>
+    <h1 class="hero-title">城市光影</h1>
+    <p class="hero-subtitle">用镜头捕捉城市的呼吸，在光影之间记录生活的温度</p>
+    <a href="#gallery" class="hero-cta">进入展览 ↓</a>
+  </div>
+  <div class="scroll-hint">⌄</div>
+</section>
+
+<section class="section">
+  <p class="section-tag">About</p>
+  <h2 class="section-title">关于本次展览</h2>
+  <p class="about-text">
+    每一张照片都是一次与城市的对话。从清晨的第一缕光到深夜的霓虹，从街角的烟火气到建筑的几何美，
+    我们用镜头记录那些稍纵即逝的瞬间。这里没有宏大的叙事，只有真实而细腻的观察。
+  </p>
+</section>
+
+<div class="gallery-header" id="gallery">
+  <p class="section-tag">Gallery</p>
+  <h2 class="section-title">作品展示</h2>
+</div>
+<div class="gallery-grid" id="galleryGrid"></div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <span class="lightbox-counter" id="lbCounter"></span>
+  <button class="lb-nav lb-prev" onclick="prevPhoto()">‹</button>
+  <div class="lightbox-img-wrap" id="lbImgWrap"></div>
+  <button class="lb-nav lb-next" onclick="nextPhoto()">›</button>
+  <div class="lightbox-info">
+    <h3 id="lbTitle"></h3>
+    <p id="lbDesc"></p>
+    <div id="lbParams"></div>
+  </div>
+</div>
+
+<div class="share-mask" id="shareMask" onclick="closeShare()"></div>
+<div class="share-card" id="shareCard">
+  <h3>分享展览</h3>
+  <div class="share-actions">
+    <button class="share-btn" onclick="doShare('link')">
+      <span class="share-icon link">🔗</span><span>复制链接</span>
+    </button>
+    <button class="share-btn" onclick="doShare('wechat')">
+      <span class="share-icon wechat">💬</span><span>微信</span>
+    </button>
+    <button class="share-btn" onclick="doShare('save')">
+      <span class="share-icon save">💾</span><span>保存</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="bottom-bar">
+  <button class="fab music-fab" id="musicBtn" onclick="toggleMusic()" title="背景音乐">
+    <span class="music-note" id="musicNote">♪</span>
+  </button>
+  <button class="fab" onclick="openShare()" title="分享">⤴</button>
+</div>
+
+<footer>
+  <p>城市光影 · 专题摄影展</p>
+  <p style="margin-top:6px"> 2026 All Rights Reserved</p>
+</footer>
+
+<script>
+var works = [
+  {
+    type:'photo', title:'作品一', meta:'摄影作品',
+    desc:'点击可查看大图与拍摄参数。',
+    params:{相机:'', 镜头:'', 光圈:'', 快门:'', ISO:''},
+    src:'http://www.wmdjy.top/jh2/pt/p/IMG_0290y.jpg'
+  },
+  {
+    type:'photo', title:'作品二', meta:'摄影作品',
+    desc:'点击可查看大图与拍摄参数。',
+    params:{相机:'', 镜头:'', 光圈:'', 快门:'', ISO:''},
+    src:'https://jhjy2026.github.io/jh26/p/2026/IMGP6034b.jpg'
+  },
+  {
+    type:'photo', title:'作品三', meta:'摄影作品',
+    desc:'点击可查看大图与拍摄参数。',
+    params:{相机:'', 镜头:'', 光圈:'', 快门:'', ISO:''},
+    src:'https://jhjy2026.github.io/jh26/p/2026/IMGP6313a.jpg'
+  },
+  {
+    type:'video', title:'影像记录', meta:'视频作品',
+    desc:'点击播放视频。', params:{},
+    src:'https://jhjy2026.github.io/jh26/p/2026/20260618yuhcf.mp4'
+  }
+];
+
+var grid = document.getElementById('galleryGrid');
+works.forEach(function(w, i){
+  var item = document.createElement('div');
+  item.className = 'gallery-item';
+  item.style.aspectRatio = w.type === 'video' ? '16/9' : '3/4';
+
+  var media;
+  if(w.type === 'video'){
+    media = '<video src="' + w.src + '" muted loop playsinline preload="metadata" '
+          + 'style="width:100%;height:100%;object-fit:cover;pointer-events:none"></video>'
+          + '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);'
+          + 'width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);'
+          + 'display:flex;align-items:center;justify-content:center;font-size:20px;pointer-events:none">▶</div>';
+  } else {
+    media = '<img src="' + w.src + '" alt="' + w.title + '" '
+          + 'style="width:100%;height:100%;object-fit:cover">';
+  }
+
+  item.innerHTML = media
+    + '<div class="overlay">'
+    +   '<span class="photo-title">' + w.title + (w.type === 'video' ? ' 🎬' : '') + '</span>'
+    +   '<span class="photo-meta">' + w.meta + '</span>'
+    + '</div>';
+
+  (function(idx){
+    item.addEventListener('click', function(){ openLightbox(idx); });
+  })(i);
+
+  grid.appendChild(item);
+});
+
+var observer = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+}, {threshold: 0.15});
+
+document.querySelectorAll('.gallery-item').forEach(function(el){
+  observer.observe(el);
+});
+
+var currentIndex = 0;
+var lb             = document.getElementById('lightbox');
+var lbCounter      = document.getElementById('lbCounter');
+var lbTitle        = document.getElementById('lbTitle');
+var lbDesc         = document.getElementById('lbDesc');
+var lbParams       = document.getElementById('lbParams');
+
+function openLightbox(i){
+  currentIndex = i;
+  updateLightbox();
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(){
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+  var vid = document.querySelector('#lbImgWrap video');
+  if(vid) vid.pause();
+}
+
+function updateLightbox(){
+  var w = works[currentIndex];
+  lbCounter.textContent = (currentIndex + 1) + ' / ' + works.length;
+  lbTitle.textContent   = w.title + (w.type === 'video' ? ' 🎬' : '');
+  lbDesc.textContent    = w.desc;
+  lbParams.innerHTML    = Object.keys(w.params).map(function(k){
+    return '<span class="param">' + k + ': ' + w.params[k] + '</span>';
+  }).join('');
+
+  var wrap = document.getElementById('lbImgWrap');
+  wrap.querySelectorAll('img, video').forEach(function(el){ el.remove(); });
+
+  if(w.type === 'video'){
+    var vid = document.createElement('video');
+    vid.src = w.src;
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.style.cssText = 'max-width:100%;max-height:80vh;border-radius:8px';
+    wrap.appendChild(vid);
+  } else {
+    var img = document.createElement('img');
+    img.src = w.src;
+    img.alt = w.title;
+    img.style.cssText = 'max-width:100%;max-height:80vh;border-radius:8px;object-fit:contain';
+    wrap.appendChild(img);
+  }
+}
+
+function prevPhoto(){
+  currentIndex = (currentIndex - 1 + works.length) % works.length;
+  updateLightbox();
+}
+function nextPhoto(){
+  currentIndex = (currentIndex + 1) % works.length;
+  updateLightbox();
+}
+
+lb.addEventListener('click', function(e){
+  if(e.target === lb) closeLightbox();
+});
+
+document.addEventListener('keydown', function(e){
+  if(!lb.classList.contains('open')) return;
+  if(e.key === 'Escape')     closeLightbox();
+  if(e.key === 'ArrowLeft')  prevPhoto();
+  if(e.key === 'ArrowRight') nextPhoto();
+});
+
+function openShare(){
+  document.getElementById('shareMask').classList.add('open');
+  document.getElementById('shareCard').classList.add('open');
+}
+function closeShare(){
+  document.getElementById('shareMask').classList.remove('open');
+  document.getElementById('shareCard').classList.remove('open');
+}
+
+function doShare(type){
+  if(type === 'link'){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(location.href)
+        .then(function(){ showToast('链接已复制'); })
+        .catch(function(){ showToast('复制失败，请手动复制'); });
+    } else {
+      showToast('请手动复制地址栏链接');
+    }
+  } else if(type === 'wechat'){
+    showToast('请在微信中打开本页面后分享');
+  } else {
+    showToast('请使用浏览器菜单保存页面');
+  }
+  closeShare();
+}
+
+function showToast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2000);
+}
+
+var audio, isPlaying = false;
+
+function toggleMusic(){
+  if(!audio){
+    audio = new Audio('../m/0315.MP3');
+    audio.loop = true;
+    audio.volume = 0.3;
+  }
+  isPlaying = !isPlaying;
+
+  if(isPlaying){
+    audio.play().catch(function(){ showToast('点击页面后再试'); });
+  } else {
+    audio.pause();
+  }
+
+  document.getElementById('musicBtn').classList.toggle('playing', isPlaying);
+}
+
+grid.addEventListener('mouseenter', function(e){
+  var item = e.target.closest('.gallery-item');
+  if(!item) return;
+  var vid = item.querySelector('video');
+  if(vid) vid.play().catch(function(){});
+}, {capture: true});
+
+grid.addEventListener('mouseleave', function(e){
+  var item = e.target.closest('.gallery-item');
+  if(!item) return;
+  var vid = item.querySelector('video');
+  if(vid) vid.pause();
+}, {capture: true});
+</script>
+</body>
+</html>

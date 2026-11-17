@@ -1,24 +1,24 @@
 // slideshow_data.js
 // 轮播图数据配置
 const SLIDESHOW_DATA = [
-    {
+  {
+    image: 'p/pt/pt26/IMGP6926pc.jpg',
+    title: '未见落木萧萧下 深秋已至初冬时',
+    alt: '图片：庆祝七一'
+  },
+  {
+    image: 'p/pt/pt26/IMGP6840ay.jpg',
+    title: '金秋的阳光下',
+    alt: '图片：庆祝七一'
+  },
+  {
     image: 'pt/p/goqy-02.jpg',
     title: '热烈庆祝中华人民共和国成立七十七周年！',
     alt: '图片：庆祝七一'
   },
-    {
-    image: 'pt/p/vq26-01.jpg',
-    title: '中秋节快乐！',
-    alt: '图片：庆祝七一'
-  },
   {
-    image: '../cj26/p/pt/t26/yyxn20260904152655.jpg',
+    image: 'p/pt/pt26/yyxn20260904152655.jpg',
     title: '热烈欢迎2026级新生来校！',
-    alt: '图片：庆祝七一'
-  },
-    {
-    image: 'pt/p/20260701d-01.jpg',
-    title: '热烈庆祝中国共产党成立105周年',
     alt: '图片：庆祝七一'
   },
   {

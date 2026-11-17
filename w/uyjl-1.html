@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>秋日光影 · 主题摄影活动</title>
+<style>
+/* SECTION: reset & base */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f0f;--card:#1a1a1a;--accent:#d4a853;--accent-dim:#b8923e;
+  --text:#e8e8e8;--text-sub:#999;--border:#2a2a2a;
+  --safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom);
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
+img{display:block;max-width:100%;object-fit:cover}
+button{font-family:inherit;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none;color:inherit}
+
+/* SECTION: hero */
+.hero{position:relative;width:100%;height:70vh;min-height:420px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#2c1810 0%,#1a1a2e 50%,#0f0f0f 100%);z-index:0}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,15,15,.95) 0%,rgba(15,15,15,.3) 50%,transparent 100%);z-index:1}
+.hero-content{position:relative;z-index:2;text-align:center;padding:0 24px 48px;max-width:600px}
+.hero-tag{display:inline-block;padding:4px 16px;border:1px solid var(--accent);color:var(--accent);font-size:.75rem;letter-spacing:3px;text-transform:uppercase;border-radius:20px;margin-bottom:16px}
+.hero-title{font-size:2.2rem;font-weight:700;line-height:1.3;margin-bottom:12px;background:linear-gradient(135deg,#fff 30%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-subtitle{font-size:1rem;color:var(--text-sub);margin-bottom:24px}
+.hero-meta{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;font-size:.85rem;color:var(--text-sub)}
+.hero-meta span{display:flex;align-items:center;gap:6px}
+
+/* SECTION: nav-tabs */
+.nav-tabs{
+  position:sticky;top:0;z-index:100;
+  background:rgba(15,15,15,.92);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:center;          /* 新增：不足宽时整体居中 */
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.nav-tabs::-webkit-scrollbar{display:none}
+
+.nav-tab{
+  flex:0 0 auto;
+  padding:14px 20px;
+  font-size:.9rem;
+  color:var(--text-sub);
+  white-space:nowrap;
+  transition:color .2s;
+  min-width:44px;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.nav-tab.active{
+  color:var(--accent);
+  border-bottom:2px solid var(--accent);
+}
+
+/* 新增：解决溢出时被居中裁切的问题 */
+.nav-tab:first-child{margin-left:auto}
+.nav-tab:last-child{margin-right:auto}
+
+
+/* SECTION: sections common */
+.section{padding:32px 20px;max-width:800px;margin:0 auto}
+.section-title{font-size:1.3rem;font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:'';width:3px;height:20px;background:var(--accent);border-radius:2px}
+
+/* SECTION: activity-info */
+.info-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.info-card{background:var(--card);border-radius:12px;padding:20px;border:1px solid var(--border)}
+.info-card-label{font-size:.75rem;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.info-card-value{font-size:1rem;line-height:1.5}
+.info-card-value.highlight{color:var(--accent);font-weight:600;font-size:1.1rem}
+
+/* SECTION: gallery */
+.gallery-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter-btn{padding:6px 16px;border-radius:20px;font-size:.8rem;background:var(--card);color:var(--text-sub);border:1px solid var(--border);transition:all .2s;min-height:36px}
+.filter-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gallery-item{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:3/4;background:var(--card);cursor:pointer}
+.gallery-item img{width:100%;height:100%;transition:transform .3s}
+.gallery-item:active img{transform:scale(1.03)}
+.gallery-item .photo-info{position:absolute;bottom:0;left:0;right:0;padding:12px;background:linear-gradient(to top,rgba(0,0,0,.8),transparent);opacity:0;transition:opacity .2s}
+.gallery-item:hover .photo-info,.gallery-item:focus-within .photo-info{opacity:1}
+.photo-author{font-size:.75rem;color:#fff;font-weight:500}
+.photo-title{font-size:.7rem;color:rgba(255,255,255,.7);margin-top:2px}
+.gallery-empty{grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--text-sub);font-size:.9rem}
+
+/* SECTION: discussion */
+.discussion-list{display:flex;flex-direction:column;gap:16px}
+.comment-card{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border)}
+.comment-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#8b6914);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;color:#000;flex-shrink:0}
+.comment-name{font-size:.85rem;font-weight:500}
+.comment-time{font-size:.7rem;color:var(--text-sub);margin-left:auto}
+.comment-body{font-size:.9rem;line-height:1.6;color:var(--text)}
+.comment-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.comment-tag{font-size:.65rem;padding:2px 8px;border-radius:10px;background:rgba(212,168,83,.12);color:var(--accent)}
+.comment-form{margin-top:20px;background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border)}
+.form-row{margin-bottom:12px}
+.form-label{font-size:.75rem;color:var(--text-sub);margin-bottom:6px;display:block}
+.form-input,.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s}
+.form-input:focus,.form-textarea:focus{border-color:var(--accent)}
+.form-textarea{min-height:80px;resize:vertical}
+.submit-btn{width:100%;padding:14px;background:var(--accent);color:#000;font-size:.95rem;font-weight:600;border-radius:8px;transition:background .2s;min-height:48px}
+.submit-btn:active{background:var(--accent-dim)}
+.form-success{text-align:center;padding:20px;color:var(--accent);font-size:.9rem;display:none}
+
+/* SECTION: schedule */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:24px}
+.timeline-item:last-child{margin-bottom:0}
+.timeline-dot{position:absolute;left:-20px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--border);border:2px solid var(--bg)}
+.timeline-item.active .timeline-dot{background:var(--accent);box-shadow:0 0 8px rgba(212,168,83,.4)}
+.timeline-date{font-size:.75rem;color:var(--accent);margin-bottom:4px}
+.timeline-title{font-size:.95rem;font-weight:500;margin-bottom:4px}
+.timeline-desc{font-size:.8rem;color:var(--text-sub);line-height:1.5}
+
+/* SECTION: lightbox */
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.lightbox.open{display:flex}
+.lightbox-img{max-width:100%;max-height:70vh;border-radius:8px;object-fit:contain}
+.lightbox-info{text-align:center;margin-top:16px;color:#fff}
+.lightbox-author{font-size:.9rem;font-weight:500}
+.lightbox-title{font-size:.8rem;color:rgba(255,255,255,.6);margin-top:4px}
+.lightbox-close{position:absolute;top:calc(16px + var(--safe-top));right:16px;width:44px;height:44px;background:rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;z-index:1001}
+
+/* SECTION: footer */
+.footer{text-align:center;padding:32px 20px 48px;color:var(--text-sub);font-size:.75rem;border-top:1px solid var(--border);margin-top:20px}
+
+/* SECTION: responsive */
+@media(min-width:600px){
+  .hero-title{font-size:3rem}
+  .info-grid{grid-template-columns:repeat(2,1fr)}
+  .gallery-grid{grid-template-columns:repeat(3,1fr)}
+  .section{padding:40px 32px}
+}
+@media(min-width:1024px){
+  .gallery-grid{grid-template-columns:repeat(4,1fr)}
+  .hero{height:60vh}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}
+}
+</style>
+</head>
+<body>
+
+<!-- SECTION: hero -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-tag">主题摄影活动</span>
+    <h1 class="hero-title">秋日光影</h1>
+    <p class="hero-subtitle">用镜头捕捉秋天的温度与色彩，记录属于你的秋日故事</p>
+    <div class="hero-meta">
+      <span>📅 2026.10.20 — 11.10</span>
+      <span>📍 城市公园 · 老街巷弄</span>
+      <span>👥 32人参与</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION: nav-tabs -->
+<nav class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" data-target="info">活动详情</button>
+  <button class="nav-tab" data-target="gallery">作品展示</button>
+  <button class="nav-tab" data-target="discussion">交流讨论</button>
+  <button class="nav-tab" data-target="schedule">活动日程</button>
+</nav>
+
+<!-- SECTION: activity-info -->
+<div class="section" id="sec-info">
+  <h2 class="section-title">活动详情</h2>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-card-label">活动主题</div>
+      <div class="info-card-value highlight">秋日光影</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">征集时间</div>
+      <div class="info-card-value">2026年10月20日 — 11月10日</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">拍摄地点</div>
+      <div class="info-card-value">城市公园、老街巷弄、郊外田野等具有秋日氛围的场景</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">参与方式</div>
+      <div class="info-card-value">在「作品展示」区上传你的秋日主题照片，每人最多提交 3 张作品</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">评选规则</div>
+      <div class="info-card-value">群内投票 + 导师点评，设最佳构图、最佳色彩、最具故事感三个奖项</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">奖品设置</div>
+      <div class="info-card-value highlight">获奖者可获得摄影配件礼包及下期活动优先名额</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION: gallery -->
+<div class="section" id="sec-gallery" style="display:none">
+  <h2 class="section-title">作品展示</h2>
+  <div class="gallery-filters" id="galleryFilters">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="landscape">风光</button>
+    <button class="filter-btn" data-filter="portrait">人像</button>
+    <button class="filter-btn" data-filter="street">街拍</button>
+    <button class="filter-btn" data-filter="still-life">静物</button>
+  </div>
+  <div class="gallery-grid" id="galleryGrid">
+    <!-- JS 动态填充 -->
+  </div>
+</div>
+
+<!-- SECTION: discussion -->
+<div class="section" id="sec-discussion" style="display:none">
+  <h2 class="section-title">交流讨论</h2>
+  <div class="discussion-list" id="discussionList">
+    <!-- JS 动态填充 -->
+  </div>
+  <div class="comment-form" id="commentForm">
+    <div class="form-row">
+      <label class="form-label">你的昵称</label>
+      <input class="form-input" type="text" id="commentName" placeholder="输入昵称" maxlength="20">
+    </div>
+    <div class="form-row">
+      <label class="form-label">分享内容</label>
+      <textarea class="form-textarea" id="commentContent" placeholder="分享你的拍摄心得、器材经验或对作品的点评…" maxlength="500"></textarea>
+    </div>
+    <button class="submit-btn" id="submitComment" data-primary-action>发布到讨论区</button>
+    <div class="form-success" id="formSuccess">✓ 发布成功！感谢你的分享</div>
+  </div>
+</div>
+
+<!-- SECTION: schedule -->
+<div class="section" id="sec-schedule" style="display:none">
+  <h2 class="section-title">活动日程</h2>
+  <div class="timeline">
+    <div class="timeline-item active">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">10月20日</div>
+      <div class="timeline-title">活动启动 & 主题公布</div>
+      <div class="timeline-desc">发布本期主题「秋日光影」，开放作品提交通道</div>
+    </div>
+    <div class="timeline-item active">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">10月20日 — 11月5日</div>
+      <div class="timeline-title">作品征集期</div>
+      <div class="timeline-desc">群成员自由创作并提交作品，每周进行一次线上交流分享会</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">11月6日 — 11月8日</div>
+      <div class="timeline-title">群内投票 & 导师点评</div>
+      <div class="timeline-desc">所有作品公开展示，群成员投票；特邀导师进行专业点评</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">11月10日</div>
+      <div class="timeline-title">结果揭晓 & 颁奖</div>
+      <div class="timeline-desc">公布三大奖项获奖名单，线上颁奖并分享获奖作品创作思路</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION: lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose" aria-label="关闭">✕</button>
+  <img class="lightbox-img" id="lightboxImg" alt="">
+  <div class="lightbox-info">
+    <div class="lightbox-author" id="lightboxAuthor"></div>
+    <div class="lightbox-title" id="lightboxTitle"></div>
+  </div>
+</div>
+
+<!-- SECTION: footer -->
+<div class="footer">
+  <p>秋日光影 · 主题摄影活动</p>
+  <p style="margin-top:6px">数据仅保存在当前浏览器 · 演示页面</p>
+</div>
+
+<script>
+/* SECTION: mock-data */
+var PHOTOS = [
+  {id:1,title:'银杏大道',author:'林小鹿',category:'landscape',color:'#c4943a',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/ac6975949b0fc332991f4e67c23c45d3'},
+  {id:2,title:'窗边少女',author:'陈一凡',category:'portrait',color:'#8b6b4a',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/35acbb994151f81651b7d3eb83732002'},
+  {id:3,title:'落叶长椅',author:'王大山',category:'street',color:'#6b7c3e',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/66bcce0cd79fc020f4ae189ccf71dd9d'},
+  {id:4,title:'柿子红了',author:'苏小暖',category:'still-life',color:'#c45a3a',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/2f779b76dd936bec8b4bc02b4a1e0606'},
+  {id:5,title:'晨雾湖畔',author:'赵云开',category:'landscape',color:'#5a7a8b',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/f76549613977216a7af80ba770ba159e'},
+  {id:6,title:'老巷时光',author:'周半仙',category:'street',color:'#7a6b5a',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/995e657fffb9d96fadac8668104fe905'},
+  {id:7,title:'秋日私语',author:'李沐阳',category:'portrait',color:'#9b7a5a',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/a6618e18cf88b580ff415f9230502efe'},
+  {id:8,title:'丰收时节',author:'何田田',category:'still-life',color:'#b8923e',url:'https://agent.qianwen.com/service/e5933ca8-4502-41/ec748f2d1e4936085b66e903d7a762c5'}
+];
+
+var COMMENTS = [
+  {name:'林小鹿',time:'10-22 14:30',content:'这周去了趟植物园，银杏叶正好全黄了，光线穿过树叶的感觉太美了。建议大家早上9点前去，光线最柔和。',tags:['拍摄技巧','银杏']},
+  {name:'陈一凡',time:'10-23 09:15',content:'想请教大家，拍秋日人像用什么焦段比较好？我手里有50和85两个定焦，感觉85压缩感更强但空间受限。',tags:['器材讨论','人像']},
+  {name:'王大山',time:'10-23 20:45',content:'今天在老街拍到一张特别满意的街拍，一个老人坐在门口晒太阳，旁边趴着一只猫。那种安静的秋日氛围绝了。',tags:['街拍','故事感']},
+  {name:'苏小暖',time:'10-24 11:00',content:'分享一个小技巧：拍柿子的话可以试试逆光，果肉会透出暖暖的橙色，特别好看。注意曝光补偿要加一档。',tags:['拍摄技巧','静物']}
+];
+
+/* SECTION: tab-nav */
+(function(){
+  var tabs=document.querySelectorAll('.nav-tab');
+  var sections={info:'sec-info',gallery:'sec-gallery',discussion:'sec-discussion',schedule:'sec-schedule'};
+  tabs.forEach(function(tab){
+    tab.addEventListener('click',function(){
+      tabs.forEach(function(t){t.classList.remove('active')});
+      tab.classList.add('active');
+      Object.keys(sections).forEach(function(k){
+        document.getElementById(sections[k]).style.display=k===tab.dataset.target?'block':'none';
+      });
+    });
+  });
+})();
+
+/* SECTION: gallery-render */
+function createPlaceholderSVG(text,color){
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">'
+    +'<rect fill="'+color+'" width="300" height="400"/>'
+    +'<text x="150" y="200" text-anchor="middle" dominant-baseline="central" '
+    +'fill="rgba(255,255,255,0.6)" font-size="24" font-family="sans-serif">'+text+'</text></svg>';
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+
+function renderGallery(filter){
+  var grid=document.getElementById('galleryGrid');
+  grid.innerHTML='';
+  var items=filter==='all'?PHOTOS:PHOTOS.filter(function(p){return p.category===filter});
+  if(items.length===0){
+    grid.innerHTML='<div class="gallery-empty">暂无该分类的作品，快来投稿吧</div>';
+    return;
+  }
+  items.forEach(function(photo){
+    var div=document.createElement('div');
+    div.className='gallery-item';
+    div.setAttribute('tabindex','0');
+    div.setAttribute('role','button');
+    div.setAttribute('aria-label',photo.title+' - '+photo.author);
+    var img=document.createElement('img');
+    img.alt=photo.title+' by '+photo.author;
+    img.dataset.image=photo.url?photo.url:createPlaceholderSVG(photo.title,photo.color);
+    img.src=img.dataset.image;
+    img.onerror=function(){this.style.display='none'};
+    var info=document.createElement('div');
+    info.className='photo-info';
+    var authorEl=document.createElement('div');
+    authorEl.className='photo-author';
+    authorEl.textContent=photo.author;
+    var titleEl=document.createElement('div');
+    titleEl.className='photo-title';
+    titleEl.textContent=photo.title;
+    info.appendChild(authorEl);
+    info.appendChild(titleEl);
+    div.appendChild(img);
+    div.appendChild(info);
+    div.addEventListener('click',function(){openLightbox(photo)});
+    div.addEventListener('keydown',function(e){if(e.key==='Enter')openLightbox(photo)});
+    grid.appendChild(div);
+  });
+}
+
+/* SECTION: gallery-filter */
+(function(){
+  var btns=document.querySelectorAll('.filter-btn');
+  btns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      btns.forEach(function(b){b.classList.remove('active')});
+      btn.classList.add('active');
+      renderGallery(btn.dataset.filter);
+    });
+  });
+  renderGallery('all');
+})();
+
+/* SECTION: lightbox */
+function openLightbox(photo){
+  var lb=document.getElementById('lightbox');
+  var img=document.getElementById('lightboxImg');
+  img.dataset.image=photo.url?photo.url:createPlaceholderSVG(photo.title,photo.color);
+  img.src=img.dataset.image;
+  img.alt=photo.title;
+  document.getElementById('lightboxAuthor').textContent=photo.author;
+  document.getElementById('lightboxTitle').textContent=photo.title;
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+document.getElementById('lightboxClose').addEventListener('click',function(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow='';
+});
+document.getElementById('lightbox').addEventListener('click',function(e){
+  if(e.target===this){
+    this.classList.remove('open');
+    document.body.style.overflow='';
+  }
+});
+
+/* SECTION: discussion-render */
+function renderComments(){
+  var list=document.getElementById('discussionList');
+  list.innerHTML='';
+  var stored=JSON.parse(localStorage.getItem('photo_comments')||'[]');
+  var all=COMMENTS.concat(stored);
+  all.forEach(function(c){
+    var card=document.createElement('div');
+    card.className='comment-card';
+    var header=document.createElement('div');
+    header.className='comment-header';
+    var avatar=document.createElement('div');
+    avatar.className='avatar';
+    avatar.textContent=c.name.charAt(0);
+    var name=document.createElement('div');
+    name.className='comment-name';
+    name.textContent=c.name;
+    var time=document.createElement('div');
+    time.className='comment-time';
+    time.textContent=c.time;
+    header.appendChild(avatar);
+    header.appendChild(name);
+    header.appendChild(time);
+    var body=document.createElement('div');
+    body.className='comment-body';
+    body.textContent=c.content;
+    card.appendChild(header);
+    card.appendChild(body);
+    if(c.tags&&c.tags.length){
+      var tagsDiv=document.createElement('div');
+      tagsDiv.className='comment-tags';
+      c.tags.forEach(function(t){
+        var tag=document.createElement('span');
+        tag.className='comment-tag';
+        tag.textContent=t;
+        tagsDiv.appendChild(tag);
+      });
+      card.appendChild(tagsDiv);
+    }
+    list.appendChild(card);
+  });
+}
+renderComments();
+
+/* SECTION: comment-submit */
+document.getElementById('submitComment').addEventListener('click',function(){
+  var nameVal=document.getElementById('commentName').value.trim();
+  var contentVal=document.getElementById('commentContent').value.trim();
+  if(!nameVal||!contentVal){
+    alert('请填写昵称和内容');
+    return;
+  }
+  var now=new Date();
+  var timeStr=(now.getMonth()+1)+'-'+now.getDate()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  var newComment={name:nameVal,time:timeStr,content:contentVal,tags:[]};
+  var stored=JSON.parse(localStorage.getItem('photo_comments')||'[]');
+  stored.push(newComment);
+  localStorage.setItem('photo_comments',JSON.stringify(stored));
+  document.getElementById('commentName').value='';
+  document.getElementById('commentContent').value='';
+  var success=document.getElementById('formSuccess');
+  success.style.display='block';
+  setTimeout(function(){success.style.display='none'},2500);
+  renderComments();
+});
+</script>
+</body>
+</html>
