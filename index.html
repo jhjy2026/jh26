@@ -515,8 +515,29 @@ var _hmt = _hmt || [];
   <!-- 幻灯片和控制按钮将通过JavaScript动态生成 -->
 </div>
 
-<script src="slideshow_data.js"></script> <!-- 引入数据文件 -->
+<script src="slideshow_data.js"></script> <!-- 引入轮播数据文件 -->
+<script src="news_data.js"></script> <!-- 引入最新动态数据文件 -->
 <script>
+// --- 最新动态渲染 ---
+// 注意：本脚本位于 newsList 元素之前，必须等 DOM 解析完成后再渲染，
+// 否则 getElementById 取到 null，列表会空白。
+document.addEventListener('DOMContentLoaded', function renderNews() {
+    const list = document.getElementById('newsList');
+    if (!list) return;
+    if (typeof NEWS_DATA === 'undefined' || !Array.isArray(NEWS_DATA) || NEWS_DATA.length === 0) {
+        list.innerHTML = '<li>暂无动态</li>';
+        return;
+    }
+    list.innerHTML = NEWS_DATA.map(item => {
+        const title = item.title || '';
+        const date = item.date ? item.date + '：' : '';
+        const html = item.url
+            ? `<a href="${item.url}">${title}</a>`
+            : title;
+        return `<li>${date}${html}</li>`;
+    }).join('');
+});
+
 // --- 轮播图逻辑 ---
 let slideIndex = 1;
 let slideInterval; // 用于存储自动轮播的定时器ID
@@ -648,17 +669,8 @@ function stopAutoSlide() {
 
             <div style="margin-top: 40px; background: #fff; padding: 20px; border-radius: 10px;">
                 <h3>&#128226; 最新动态</h3>
-                <ul class="resource-list">
-                    <li>2026-10-12：<a href="https://www.meipian.cn/5r8lilzm?share_depth=1">钟山秋叶红 重游中山陵 </a></li>
-                    <li>2026-10-12：<a href="https://www.meipian.cn/5rba5gvf?share_depth=1">《诗意中国》作者欧震（诵读练习） </a></li>
-                    <li>2026-10-12：<a href="w/w26101501.html">幸福广场庆祝演出舞台摄影 </a></li>
-                    <li>2026-09-16：<a href="w/w26100201.html">北湖公园采风 </a></li>
-                    <li>2026-08-08：<a href="w/w260708.html">校园里的红红绿绿与老老少少 </a></li>
-                    <li>2026-06-18：<a href="w/w260618.html">夏日莲湖采风-映日荷花别样红 </a></li>
-                    <li>2026-03-15：<a href="w/m26051701.html">走访溪街七十二坊 </a></li>
-                    <li>2026-03-15：<a href="w/m26040803.html">参加摄影班《春到雨山湖》采风活动 </a></li>
-                    <li>2026-03-12：<a href="w/w26041601.html">音乐班排练今年央视春晚新曲《立春》</a></li>
-                    <li>2026-03-08：<a href="w/w260510-02.html">适合老年业余摄影爱好者的几款手机AI修图工具</a></li>
+                <ul class="resource-list" id="newsList">
+                    <!-- 动态列表由 news_data.js 动态生成 -->
                 </ul>
             </div>
         </section>
@@ -697,6 +709,7 @@ function stopAutoSlide() {
                     <!-- <p><em>( )</em></p> -->
                     <!-- <button style="padding:5px 10px; background:var(--primary-color); color:white; border:none; border-radius:3px; cursor:pointer;">查看大图</button> -->
                     <p><strong>摄影作业：</strong> <a href="w/m26051701.html">走访溪街七十二坊</a></p>
+                    <p><strong>摄影作业（视频）：</strong> <a href="w/w26031023.html">访溪街七十二坊 (2025-12-04)</a></p>
                     <p><strong>摄影作业：</strong> <a href="w/w260618.html">夏日莲湖采风-映日荷花别样红</a></p>
                </div>
             </div>
@@ -797,7 +810,7 @@ function stopAutoSlide() {
                 <ul class="resource-list">
                     <li><strong>气息控制：</strong> <a href="w/m26040602.html">如何把握作品情感与基调？</a></li>
                     <li><strong>情感表达：</strong> <a href="w/m26040701.html">如何处理停顿与重音？</a></li>
-                    <li><strong>本周篇目：</strong> <a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.GnTPK1.CuH9"> 《四声歌》朗诵练习注音版。</a></li>
+                    <li><strong>本周篇目：</strong> <a > 《四声歌》朗诵练习注音版。</a></li>
                 </ul>
             </div>
 
@@ -805,22 +818,41 @@ function stopAutoSlide() {
                 <h3>我的朗诵录音</h3>
                 <p>记录声音的蜕变。</p>
                 <ul class="resource-list-alt">
-                    <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.Gsbm4q.COIm">习作：《乡愁》 (2026-03-10)</a></li>	
-                    <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.GsvB0W.Bl3y">习作：《枫桥夜泊》 (2026-03-10)</a></li>
-                    <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.GnTL0K.hhP">习作：《月光下的中国》 (2026-03-14)</a></li>
-                    <li>　<a href=" ">笔记和习作辑录：《诗歌与朗诵》</a></li>
-                    <li>　<a href=" ">学习笔记和习作</a></li>
+                    <li>　<a href="w/r26031017.html">习作：《百年交响》 (2026-11-26)</a></li>
+                    <li>　<a href="w/r26031016.html">习作：《母亲的目光》 (2026-11-24)</a></li>
+                    <li>　<a href="w/r26031012.html">习作：《光的赞歌》 (2026-11-12)</a></li>
+                    <li>　<a href="w/r26031009.html">习作：《诗意中国》 (2026-11-05)</a></li>
+                    <li>　<a href="w/r26031004.html">习作：《明月何时有》 (2026-10-10)</a></li>
+                    <li>　<a href="w/r26031006.html">习作：《百合花开》 (2026-09-26)</a></li>
+                    <li>　<a href="w/r26031013.html">习作：《向阳而生》 (2026-06-19)</a></li>
+                    <li>　<a href="w/r26031022.html">习作：《面朝大海，春暖花开》 (2026-05-29)</a></li>
+                    <li>　<a href="w/r26031007.html">习作：《相信未来》 (2026-05-19)</a></li>
+                    <li>　<a href="w/r26031011.html">习作：《乡愁》 (2026-05-18)</a></li>
+                    <li>　<a href="w/r26031010.html">习作：《长征》 (2026-04-15)</a></li>
+                    <li>　<a href="w/r26031019.html">习作：《秋天的雨》 (2026-03-28)</a></li>
+                    <li>　<a href="w/r26031001.html">习作：《枫桥夜泊》 (2026-03-10)</a></li>
+                    <li>　<a href="w/r26031002.html">习作：《学会宽容》 (2026-03-10)</a></li>
+                    <li>　<a href="w/r26031018.html">习作：《秋天》 (2026-01-23)</a></li>
+                    <li>　<a href="w/r26031021.html">习作：《致橡树》 (2025-12-11)</a></li>
+                    <li>　<a href="w/r26031015.html">习作：《我的南方与北方》 (2025-11-21)</a></li>
+                    <li>　<a href="w/r26031008.html">习作：《秋天里的中国》 (2025-11-06)</a></li>
+                    <li>　<a href="w/r26031005.html">习作：《月光下的中国》 (2025-11-06)</a></li>
+                    <li>　<a href="w/r26031003.html">习作：《四声歌》 (2025-11-06)</a></li>
+                    <li>　<a href="w/r26031014.html">习作：《将近酒》 (2025-10-19)</a></li>
+                    <li>　<a href="w/r26031020.html">习作：《秋天里的中国》 (2025-09-17)</a></li>
+                    <li>　<a >笔记和习作辑录：《诗歌与朗诵》</a></li>
+                    <li>　<a >学习笔记和习作</a></li>
                 </ul>
             </div>
 
             <div id="poetry-tab3" class="content-box">
                 <h3>经典朗诵欣赏</h3>
                 <ul class="resource-list">
-                   <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.GvRTtb.BZhl">乔榛朗诵：《对衰老的回答》</a></li>
-                    <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.Gs4Rbw.BSxF">王明军朗诵：《秋天》</a></li>
-                    <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.Gq3Fh9.MzO">濮存昕朗诵：《琵琶行》</a></li>
-                    <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.GyIcbH.CVhG">虹云朗诵：《读中国》</a></li>
-                    <li>　<a href="https://wx.xiaoniangao.cn/share/album.html?lid=BAEd7.GyIdDU.Cdrm">虹云朗诵：《中国话》</a></li>
+                   <li>　<a >乔榛朗诵：《对衰老的回答》</a></li>
+                    <li>　<a >王明军朗诵：《秋天》</a></li>
+                    <li>　<a >濮存昕朗诵：《琵琶行》</a></li>
+                    <li>　<a >虹云朗诵：《读中国》</a></li>
+                    <li>　<a >虹云朗诵：《中国话》</a></li>
                     <li>　<a href="https://weixin.qq.com/sph/ACxXnGukuN">一条视频说明白全唐诗的名家名句名篇</a></li>
                 </ul>
             </div>

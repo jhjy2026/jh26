@@ -1,0 +1,36 @@
+# 收件箱：原片、压缩测试、临时截图、说明文档 —— 本地工作区，永不入库
+_inbox/
+
+# WorkBuddy 项目记忆与维护文档 —— 本地使用，不发布
+.workbuddy/
+
+# 批量处理临时脚本
+_compress_batch.py
+_compress_batch2.py
+_gen_pages.py
+_gen_pages2.py
+_verify_batch.py
+
+# 浏览器验证临时文件
+_dom_check.html
+_h_page.png
+_v_page.png
+_check_h.png
+
+# FrontPage 遗留元数据目录（旧站残留，非网站内容）
+_vti_cnf/
+_vti_pvt/
+ls/_vti_cnf/
+ls/_vti_pvt/
+p/_vti_cnf/
+p/2026/_vti_cnf/
+w/_vti_cnf/
+m/_vti_cnf/
+pt/_vti_cnf/
+pt/p/_vti_cnf/
+ls/y/_vti_cnf/
+ls/y/p/_vti_cnf/
+ls/y/p/t25/_vti_cnf/
+ls/y/p/t26/_vti_cnf/
+ls/y/f/_vti_cnf/
+ls/uy/_vti_cnf/
