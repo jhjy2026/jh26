@@ -1,0 +1,130 @@
+=== 撤销大提交，回到工作区（文件不丢）===
+Unstaged changes after reset:
+M	_vti_cnf/index.html
+M	_vti_pvt/doctodep.btr
+M	_vti_pvt/linkinfo.btr
+M	_vti_pvt/service.cnf
+M	index.html
+D	ls/_vti_cnf/index.html
+D	ls/_vti_cnf/indexgx118.html
+D	ls/_vti_cnf/indexgx119.html
+D	ls/_vti_cnf/indexgx120.html
+D	ls/_vti_cnf/indexgx122.html
+D	ls/_vti_cnf/indexgx18.html
+D	ls/_vti_cnf/lsd.htm
+D	ls/_vti_cnf/lsy.htm
+D	ls/_vti_pvt/botinfs.cnf
+D	ls/_vti_pvt/bots.cnf
+D	ls/_vti_pvt/deptodoc.btr
+D	ls/_vti_pvt/doctodep.btr
+D	ls/_vti_pvt/fpdbw.ico
+D	ls/_vti_pvt/linkinfo.btr
+D	ls/_vti_pvt/service.cnf
+D	ls/_vti_pvt/service.lck
+D	ls/_vti_pvt/services.cnf
+D	ls/desktop.ini
+D	ls/index.html
+D	ls/indexgx118.html
+D	ls/indexgx119.html
+D	ls/indexgx120.html
+D	ls/indexgx122.html
+D	ls/indexgx18.html
+M	ls/lsd.htm
+M	ls/lsy.htm
+M	ls/uy/_vti_cnf/indextp-20201018.htm
+M	ls/uy/_vti_cnf/indextp-20241126.htm
+M	ls/uy/_vti_cnf/indextp-20250818wm.htm
+D	ls/w/_vti_cnf/ai.php
+D	ls/w/_vti_cnf/kj.php
+D	ls/w/_vti_cnf/ug.php
+D	ls/w/_vti_cnf/ugb.php
+D	ls/w/_vti_cnf/up.php
+D	ls/w/_vti_cnf/upb.php
+D	ls/w/_vti_cnf/uu.php
+D	ls/w/_vti_cnf/uub.php
+D	ls/w/_vti_cnf/uy.php
+D	ls/w/_vti_cnf/uyb.php
+D	ls/w/_vti_cnf/yq.htm
+D	ls/w/_vti_cnf/yq.php
+D	ls/w/_vti_cnf/yqb.php
+D	ls/w/_vti_cnf/zg.php
+D	ls/w/_vti_cnf/zgb.php
+D	ls/w/_vti_cnf/zx.php
+D	ls/w/_vti_cnf/zy.php
+D	ls/w/ai.htm
+D	ls/w/kj.htm
+D	ls/w/ug.htm
+D	ls/w/ugb.htm
+D	ls/w/up.htm
+D	ls/w/upb.htm
+D	ls/w/uu.htm
+D	ls/w/uub.htm
+D	ls/w/uy.htm
+D	ls/w/uyb.htm
+D	ls/w/yq.htm
+D	ls/w/yqb.htm
+D	ls/w/zg.htm
+D	ls/w/zgb.htm
+D	ls/w/zx.htm
+D	ls/w/zy.htm
+M	ls/y/_vti_cnf/indextp-20250818.htm
+M	ls/y/_vti_cnf/indextp-20250818u.htm
+M	ls/y/indextp-20250818.htm
+M	ls/y/indextp-20250818u.htm
+M	ls/y/p/_vti_cnf/2014020120591471733615.jpg
+M	ls/y/p/_vti_cnf/20260105194412.jpg
+M	ls/y/p/_vti_cnf/BeCP6jvJ_jFIqkjVGX4c05.jpg
+M	ls/y/p/_vti_cnf/art5036730766xx.jpg
+M	ls/y/p/_vti_cnf/ggdob-1.jpg
+M	ls/y/p/_vti_cnf/lsvy-01-2.jpg
+M	p/_vti_cnf/00000957485686y.jpg
+M	p/_vti_cnf/20160407cf-01t.jpg
+M	p/_vti_cnf/20210625214355-t2.jpg
+M	p/_vti_cnf/20240628111647a.jpg
+M	p/_vti_cnf/24.gif
+M	p/_vti_cnf/3ba66c531f01b84a9fd0-y.jpg
+M	w/_vti_cnf/m26040602.html
+M	w/_vti_cnf/m26040701.html
+M	w/_vti_cnf/m26040702.html
+M	w/_vti_cnf/m26040803.html
+M	w/_vti_cnf/m26040902.html
+M	w/_vti_cnf/m26041201.html
+M	w/_vti_cnf/m26041202.html
+M	w/_vti_cnf/m26041401.html
+M	w/_vti_cnf/m26041402.html
+M	w/_vti_cnf/m26051701.html
+M	w/_vti_cnf/uyjl-1.html
+M	w/_vti_cnf/uyjld-7.html
+M	w/_vti_cnf/w260000.html
+M	w/_vti_cnf/w26041501.html
+M	w/_vti_cnf/w26041601.html
+M	w/_vti_cnf/w260510-01.html
+M	w/_vti_cnf/w260510-02.html
+M	w/_vti_cnf/w260618.html
+M	w/_vti_cnf/w260708.html
+M	w/_vti_cnf/w260708a.html
+M	w/_vti_cnf/w260708b.html
+M	w/_vti_cnf/w26100201.html
+M	w/_vti_cnf/w26101501.html
+工作区改动数: 183
+
+=== 第一批：所有非视频文件（HTML/JS/封面/文档）===
+warning: in the working copy of 'ls/y/indextp-20250818.htm', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ls/y/indextp-20250818u.htm', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_push_batches.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'news_data.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'w/r26031001.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'w/r26031002.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '维护工作台.md', LF will be replaced by CRLF the next time Git touches it
+暂存文件数: 159
+  推送[页面文件] 第1次...
+fatal: unable to access 'https://github.com/jhjy2026/jh26.git/': schannel: failed to receive handshake, SSL/TLS connection failed
+  [页面文件] 失败，等待10秒重试...
+  推送[页面文件] 第2次...
+To https://github.com/jhjy2026/jh26.git
+   06323ba..61ac6fe  master -> master
+  [页面文件] 推送成功
+
+=== 分批推送视频（8组）===
+fatal: pathspec 'p/2026/r260310-xiangyang.mp4?' did not match any files

@@ -15,9 +15,14 @@
   --text-sub:#9a9a9a;
   --accent:#e8a33d;
   --accent-soft:rgba(232,163,61,.14);
+  /* 音乐按钮所用变量（原先缺失导致按钮透明不可见） */
+  --orange-primary:#e8a33d;
+  --red-accent:#d4762b;
+  --white:#ffffff;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
 body{
   background:var(--bg);
   color:var(--text-main);
@@ -54,7 +59,7 @@ body{
   -webkit-backdrop-filter:blur(16px) saturate(180%);
   border-bottom:1px solid rgba(255,255,255,.07);
   box-shadow:0 6px 20px rgba(0,0,0,.16);
-  display:flex;justify-content:center;
+  display:flex;justify-content:flex-start;
   overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
   padding:8px 16px;
 }
@@ -77,8 +82,13 @@ body{
   background:var(--accent);
   box-shadow:0 4px 16px -4px rgba(232,163,61,.45);
 }
+/* 标签少时居中，标签多溢出时 auto margin 归零，可滑到两端 */
 .nav-tab:first-child{margin-left:auto}
 .nav-tab:last-child{margin-right:auto}
+@media(max-width:520px){
+  .site-head{padding:34px 18px 22px}
+  .site-head .kicker{letter-spacing:.22em}
+}
 .nav-tab .count{
   margin-left:7px;font-size:.72rem;opacity:.75;font-weight:400;
 }
@@ -287,12 +297,17 @@ var currentList = PHOTOS;
 
 function cardHTML(p){
   var isV = p.type==='video';
-  /* 视频用 <video> 自动取首帧当缩略图（无需 poster 文件），图片照常 <img> */
+  /* 视频封面优先用 poster 静态图（手机浏览器对 video 首帧支持不一），无 poster 时回退到 video 首帧 */
+  var thumb = isV && p.poster
+    ? '<img src="'+p.poster+'" alt="'+p.title+'" loading="lazy">'
+    : isV
+      ? '<video src="'+p.videoUrl+'#t=0.5" preload="metadata" muted playsinline></video>'
+      : '<img src="'+p.url+'" alt="'+p.title+'" loading="lazy" onerror="this.parentNode.style.minHeight=\'220px\'">';
   var media = isV
-    ? '<video src="'+p.videoUrl+'#t=0.5" preload="metadata" muted playsinline></video>' +
+    ? thumb +
       '<span class="play-ico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></span>' +
       '<span class="dur">'+p.duration+'</span>'
-    : '<img src="'+p.url+'" alt="'+p.title+'" loading="lazy" onerror="this.parentNode.style.minHeight=\'220px\'">';
+    : thumb;
   return '' +
     '<div class="photo-card" data-id="'+p.id+'" role="button" tabindex="0">' +
       '<div class="img-box">' +
@@ -360,7 +375,8 @@ function openLightbox(i){
     /* 视频：显示播放器并自动播放 */
     lbImg.style.display='none';
     lbVideo.style.display='block';
-    lbVideo.src = p.videoUrl;   /* 不设 poster：直接显示视频首帧，避免闪封面 */
+    lbVideo.poster = p.poster || '';
+    lbVideo.src = p.videoUrl;
     lbVideo.play().catch(function(){});
   } else {
     /* 图片：先停掉并释放视频，再显示图片 */

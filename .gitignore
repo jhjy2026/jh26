@@ -34,3 +34,19 @@ ls/y/p/t25/_vti_cnf/
 ls/y/p/t26/_vti_cnf/
 ls/y/f/_vti_cnf/
 ls/uy/_vti_cnf/
+
+# 批量上传/构建过程产生的脚本、分组清单、日志、备份与完成标记（本地保留）
+/_push_*
+/_build_h5.py
+/_groups_v2.txt
+/_referenced.txt
+/_remaining_groups.txt
+/_resume_groups.txt
+/_resume_out.txt
+/_v2_done.flag
+*.pyc
+__pycache__/
+*.bak*
+*.log
+*.out
+*.flag

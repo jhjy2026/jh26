@@ -17,9 +17,9 @@ var PHOTOS = [
   {id:11,title:'采风活动合影',author:'原',category:'exercise',  color:'#5a7a8b', url:'../p/2026/20260323105525_52_1920b.jpg'},
   /* 短视频作品：title / author / category / duration 为占位，请按实际情况修改 */
   {id:9,title:'莲湖采风',author:'原',category:'video',  color:'#c4943a',
-   type:'video', videoUrl:'../p/2026/20260618yuhcf.mp4', duration:'0:30'},
+   type:'video', videoUrl:'../p/2026/20260618yuhcf.mp4', poster:'../p/2026/20260618yuhcf-poster.jpg', duration:'0:30'},
   {id:10,title:'粉黛园里',author:'原',category:'video',  color:'#c4943a',
-   type:'video', videoUrl:'../p/2026/92325e9ac1f0cddc63ea493e435be118.mp4', duration:'0:30'}   
+   type:'video', videoUrl:'../p/2026/92325e9ac1f0cddc63ea493e435be118.mp4', poster:'../p/2026/92325e9ac1f0cddc63ea493e435be118-poster.jpg', duration:'0:30'}
 ];
 var COMMENTS = [
   {name:'学员李',time:'10-22 14:30',content:'银杏叶黄了，光线穿过树叶的感觉太美了。建议早上9点前去，光线最柔和。',tags:['拍摄技巧','银杏']},
